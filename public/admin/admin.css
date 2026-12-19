@@ -1,5 +1,6 @@
 :root{color-scheme:light;--bg:#f4f8f8;--panel:#fff;--ink:#0f2a30;--mute:#5a7074;--line:#dce8e9;--sea:#0b4a55;--sea2:#e6f3f3;--turq:#37c2bb;--coral:#ff6b55;--amber:#f2a93b;--ok:#1f9d8a;--err:#c8412f}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Jost,system-ui,sans-serif}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.15;margin:0}

@@ -342,7 +342,7 @@ async function vDirectory() {
   const dis = ed ? '' : 'disabled';
   let fac = D.facilities.map(f => ({ ...f })), M = D.map;
   const drawMap = () => {
-    $('#mapov').innerHTML = mapSvg(M, fac, { labels: true });
+    $('#mapov').innerHTML = mapSvg(M, fac, { labels: true }); sizeMapPins($('#mapov svg'));
     if (!ed) return;
     $('#mapLbl').textContent = M ? 'Replace map' : 'Upload map'; $('#mapRm').hidden = !M;
   };
@@ -421,19 +421,27 @@ function mapSvg(M, fac, { sel = -1, labels = false, id = '', dim = false } = {})
   const pins = fac.map((o, j) => {
     if (!hasPin(o)) return ''; // no pin yet, or removed
     const x = +o.x, y = +o.y * H / 100, on = j === sel;
-    if (!on && dim) return `<circle cx="${x}" cy="${y}" r="1.4" fill="#0b4a55" stroke="#fff" stroke-width=".35" opacity=".6"/>`;
-    return `<circle cx="${x}" cy="${y}" r="${on ? 2.6 : 1.7}" fill="${on ? '#ff6b55' : '#0b4a55'}" stroke="#fff" stroke-width=".6"/>${labels || on ? `<text x="${x}" y="${y - (on ? 3.6 : 2.7)}" text-anchor="middle" font-size="${on ? 2.8 : 2.1}" font-family="Jost, sans-serif" font-weight="500" fill="#0b2f36" stroke="#fff" stroke-width=".7" paint-order="stroke">${esc(o.name || o.n || '')}</text>` : ''}`;
+    // data-px / data-fs are sizes in screen pixels; sizeMapPins() turns them into map units once the map is on screen.
+    if (!on && dim) return `<circle cx="${x}" cy="${y}" data-px="5" r="1" fill="#0b4a55" stroke="#fff" stroke-width=".3" opacity=".7"/>`;
+    return `<circle cx="${x}" cy="${y}" data-px="${on ? 10 : 7}" r="${on ? 2 : 1.4}" fill="${on ? '#ff6b55' : '#0b4a55'}" stroke="#fff" stroke-width=".4"/>${labels || on ? `<text x="${x}" y="${y - 3}" data-cy="${y}" data-fs="${on ? 14 : 12}" data-gap="${on ? 15 : 12}" text-anchor="middle" font-size="2" font-family="Jost, sans-serif" font-weight="500" fill="#0b2f36" stroke="#fff" stroke-width=".6" paint-order="stroke">${esc(o.name || o.n || '')}</text>` : ''}`;
   }).join('');
   // Width capped so a tall map still fits the screen without scrolling.
   return `<svg viewBox="0 0 100 ${H}" ${id ? `id="${id}"` : ''} style="width:min(100%, ${(70 * 100 / H).toFixed(2)}vh)" role="img" aria-label="Island map">${bg}${pins}</svg>`;
 }
+// Keep pins and labels the same size on screen whatever the map's width.
+function sizeMapPins(svg) {
+  if (!svg) return; const w = svg.getBoundingClientRect().width; if (!w) return; const k = 100 / w; // map units per screen pixel
+  svg.querySelectorAll('circle[data-px]').forEach(c => { c.setAttribute('r', c.dataset.px * k); c.setAttribute('stroke-width', 2 * k); });
+  svg.querySelectorAll('text[data-cy]').forEach(t => { t.setAttribute('font-size', t.dataset.fs * k); t.setAttribute('stroke-width', 3 * k); t.setAttribute('y', t.dataset.cy - t.dataset.gap * k); });
+}
+addEventListener('resize', () => document.querySelectorAll('.mapov svg, #pm').forEach(sizeMapPins));
 function pinPicker(fac, i, M, after) {
   const f = fac[i];
   const map = (x, y) => mapSvg(M, fac.map((o, j) => j === i ? { ...o, x, y } : o), { sel: i, dim: true, id: 'pm' });
   let x = hasPin(f) ? +f.x : null, y = hasPin(f) ? +f.y : null;
   modal(`<h2>Place “${esc(f.name || 'facility')}” on the map</h2><p class="muted small" style="margin-top:6px">Click where it is. Small dots are the other places.${M ? '' : ' This is the placeholder drawing: upload the resort’s map under Island map first.'}</p><div class="mappick" id="mpw">${map(x, y)}</div>
    <div class="btns">${hasPin(f) ? '<button class="btn o" id="pmRm" style="margin-right:auto">Remove pin</button>' : ''}<button class="btn o" data-x>Cancel</button><button class="btn" id="pmOk" ${hasPin(f) ? '' : 'disabled'}>Use this position</button></div>`, d => {
-    const bind = () => $('#pm').onclick = (e) => { const r = $('#pm').getBoundingClientRect(); x = +((e.clientX - r.left) / r.width * 100).toFixed(1); y = +((e.clientY - r.top) / r.height * 100).toFixed(1); $('#mpw').innerHTML = map(x, y); $('#pmOk').disabled = false; bind(); };
+    const bind = () => (sizeMapPins($('#pm')), $('#pm').onclick = (e) => { const r = $('#pm').getBoundingClientRect(); x = +((e.clientX - r.left) / r.width * 100).toFixed(1); y = +((e.clientY - r.top) / r.height * 100).toFixed(1); $('#mpw').innerHTML = map(x, y); $('#pmOk').disabled = false; bind(); });
     bind(); $('#pmOk').onclick = () => { f.x = x; f.y = y; closeModal(); after && after(); toast('Pin placed; remember to save facilities'); };
     if ($('#pmRm')) $('#pmRm').onclick = () => { f.x = null; f.y = null; closeModal(); after && after(); toast('Pin removed; remember to save facilities'); };
   });
