@@ -406,11 +406,64 @@ function butlerCard(b) {
    <div class="bc-qr">${window.madiQR ? madiQR.svg(cardUrl(b)) : ''}</div><p class="bc-s">Scan with your phone camera to open Madi, your island guide.<br>Your messages will go straight to ${first}.</p></div>`;
 }
 function printCards(list) {
-  $('#print').innerHTML = list.map(butlerCard).join('');
+  // One card: a full A4 page. Several: four to a page, ready to cut out.
+  const per = list.length === 1 ? 1 : 4, sheets = [];
+  for (let i = 0; i < list.length; i += per) sheets.push(`<div class="sheet ${per === 1 ? 'one' : 'four'}">${list.slice(i, i + per).map(butlerCard).join('')}</div>`);
+  $('#print').innerHTML = sheets.join('');
   const imgs = $$('#print img').filter(i => !i.complete);
   if (!imgs.length) return window.print();
   let left = imgs.length; const done = () => { if (--left === 0) window.print(); };
   imgs.forEach(i => { i.onload = i.onerror = done; });
+}
+// ---- card pictures for WhatsApp Business (drawn on a canvas, saved as PNG)
+const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function cardPicture(b, kind) {
+  await Promise.all(['40px Marcellus', '400 40px Jost', '600 40px Jost'].map(f => document.fonts.load(f).catch(() => {})));
+  const logo = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RAY.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
+  const photo = b.photo ? await loadImg(b.photo).catch(() => null) : null;
+  const qr = madiQR.matrix(cardUrl(b)), first = String(b.name).trim().split(/\s+/)[0];
+  const W = 1080, H = kind === 'square' ? 1080 : 1920, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const font = (px, fam = 'Jost', wt = 400) => { g.font = `${wt} ${px}px ${fam === 'M' ? 'Marcellus, Georgia, serif' : 'Jost, sans-serif'}`; };
+  const spaced = (txt, x, y, em) => { if ('letterSpacing' in g) { g.letterSpacing = em + 'px'; g.fillText(txt, x + em / 2, y); g.letterSpacing = '0px'; } else g.fillText(txt, x, y); };
+  const fit = (txt, px, fam, wt, max) => { do { font(px, fam, wt); } while (g.measureText(txt).width > max && --px > 10); return px; };
+  const drawQR = (x, y, size) => { const n = qr.length, q = size / (n + 8); g.fillStyle = '#fff'; g.fillRect(x, y, size, size); g.fillStyle = '#0b2f36';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr[r][c]) g.fillRect(Math.floor(x + (c + 4) * q), Math.floor(y + (r + 4) * q), Math.ceil(q), Math.ceil(q)); };
+  const brand = (cx, y, h) => { font(h * 0.78, 'M'); const tw = g.measureText('Madi').width, gap = h * 0.3, x0 = cx - (h + gap + tw) / 2;
+    g.drawImage(logo, x0, y, h, h); g.fillStyle = '#0b4a55'; g.textAlign = 'left'; g.fillText('Madi', x0 + h + gap, y + h * 0.78); g.textAlign = 'center'; };
+  const drawFace = (cx, cy, r) => { g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+    if (photo) { const s = Math.max(2 * r / photo.width, 2 * r / photo.height), w = photo.width * s, h = photo.height * s; g.drawImage(photo, cx - w / 2, cy - h / 2, w, h); }
+    else { g.fillStyle = '#e1f3f2'; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.fillStyle = '#0b4a55'; font(r * 0.72, 'J', 600); g.textBaseline = 'middle'; g.fillText(initials(b.name), cx, cy + r * 0.04); g.textBaseline = 'alphabetic'; }
+    g.restore(); };
+  const wrap = (txt, max) => { const out = []; let line = ''; for (const w of txt.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; };
+  if (kind === 'square') {
+    // WhatsApp shows a profile photo as a circle: everything stays inside it.
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    brand(540, 120, 74); drawQR(305, 255, 470);
+    g.fillStyle = '#4c7a7f'; font(26, 'J', 500); spaced('YOUR HIYANI', 540, 792, 26 * 0.16);
+    g.fillStyle = '#0b2f36'; fit(b.name, 64, 'M', 400, 760); g.fillText(b.name, 540, 868);
+  } else {
+    // Status / sharing: the printed card on the resort's sea colour.
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b4a55'); bg.addColorStop(1, '#0b2f36'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.82)'; font(30, 'J', 500); spaced('MADIFUSHI PRIVATE ISLAND', 540, 250, 30 * 0.22);
+    const s = 10, cx = 540, x = 90, y = 320; // 10 px per mm: the 90 × 128 mm card becomes 900 × 1280
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(x, y, 90 * s, 128 * s, 5 * s) : g.rect(x, y, 90 * s, 128 * s); g.fill();
+    brand(cx, y + 7 * s, 8 * s); drawFace(cx, y + 32 * s, 12 * s);
+    g.fillStyle = '#4c7a7f'; font(2.65 * s, 'J', 500); spaced('YOUR HIYANI', cx, y + 49.5 * s, 2.65 * s * 0.16);
+    g.fillStyle = '#0b2f36'; fit(b.name, 6.7 * s, 'M', 400, 78 * s); g.fillText(b.name, cx, y + 57.5 * s);
+    drawQR(cx - 23 * s, y + 61 * s, 46 * s);
+    g.fillStyle = '#3d5f63'; font(3 * s, 'J', 400);
+    const lines = [...wrap('Scan with your phone camera to open Madi, your island guide.', 76 * s), `Your messages will go straight to ${first}.`];
+    lines.forEach((l, i) => g.fillText(l, cx, y + 112 * s + i * 4.4 * s));
+  }
+  return new Promise(ok => cv.toBlob(ok, 'image/png'));
+}
+async function savePicture(b, kind) {
+  try {
+    const blob = await cardPicture(b, kind), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `Madi ${kind === 'square' ? 'profile photo' : 'card'} - ${String(b.name).trim()}.png`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { toast('Could not make the picture', true); }
 }
 async function vButlers() {
   const [{ butlers }, D] = await Promise.all([api('GET', '/api/admin/butlers'), api('GET', '/api/admin/directory')]);
@@ -428,8 +481,12 @@ async function vButlers() {
   $$('[data-card]').forEach(x => x.onclick = () => {
     const b = butlers.find(y => y.id === +x.dataset.card);
     modal(`<h2>${esc(b.name)}’s card</h2><div class="cardprev">${butlerCard(b)}</div><p class="hint">Link: <code>${esc(cardUrl(b))}</code></p>
-     <div class="btns"><button class="btn o" data-x>Close</button><button class="btn o" id="cpL">Copy link</button><button class="btn" id="prOne">Print card</button></div>`, () => {
+     <div class="btns"><button class="btn o" data-x>Close</button><button class="btn o" id="cpL">Copy link</button><button class="btn" id="prOne">Print card</button></div>
+     <div class="savepic">Picture for WhatsApp Business: <button class="btn o s" id="pcSq">Profile photo</button><button class="btn o s" id="pcSt">Status or sharing</button></div>
+     <p class="hint">In WhatsApp Business, paste the link into <b>Business profile → Website</b>. Guests who open the butler’s profile can then tap it to link Madi without scanning.</p>`, () => {
       $('#prOne').onclick = () => { closeModal(); printCards([b]); };
+      $('#pcSq').onclick = () => savePicture(b, 'square');
+      $('#pcSt').onclick = () => savePicture(b, 'story');
       $('#cpL').onclick = () => navigator.clipboard.writeText(cardUrl(b)).then(() => toast('Link copied'), () => toast('Copy is not available here', true));
     });
   });

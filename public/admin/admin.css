@@ -211,10 +211,16 @@ ol.steps{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14.5px}ol.
 .bc-qr{width:46mm;height:46mm}.bc-qr svg{width:100%;height:100%;display:block}
 .bc-s{font-size:8.5pt;line-height:1.45;color:#3d5f63;margin:3mm 0 0}
 #print{display:none}
+.savepic{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:14px;color:var(--mute)}
+/* Each printed sheet is one A4 page: a single card fills the page, "Print all" puts four on a page to cut out.
+   A zero page margin also stops the browser printing its date and address lines. */
 @media print{
- @page{size:A4;margin:12mm}
- body{background:#fff}
+ @page{size:A4;margin:0}
+ html,body{margin:0;padding:0;background:#fff}
  body>*:not(#print){display:none!important}
- #print{display:grid!important;grid-template-columns:repeat(2,90mm);gap:8mm;justify-content:center}
- .bcard{break-inside:avoid}
+ #print{display:block!important}
+ .sheet{height:100vh;display:grid;place-content:center;break-after:page;overflow:hidden}
+ .sheet:last-child{break-after:auto}
+ .sheet.four{grid-template-columns:repeat(2,90mm);grid-auto-rows:128mm;gap:10mm 12mm}
+ .sheet.one .bcard{zoom:2}
 }
