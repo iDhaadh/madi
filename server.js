@@ -552,6 +552,8 @@ route('GET', '/api/admin/directory', ({ user }) => {
   const kv = Object.fromEntries(q('SELECT key,value FROM kv').all().map(r => [r.key, J(r.value, null)]));
   return { facilities: q('SELECT * FROM facilities ORDER BY sort,id').all(), hiyani: kv.hiyani || {}, plans: kv.plans || [], essentials: kv.essentials || [], brochures: kv.brochures || [], map: kv.map || null };
 });
+// A facility may have no pin (x and y empty): it is listed for guests but not drawn on the map.
+const pinXY = (f) => { const x = f.x, y = f.y; if (x == null || y == null || x === '' || y === '' || !isFinite(+x) || !isFinite(+y)) return [null, null]; return [Math.max(0, Math.min(100, +x)), Math.max(0, Math.min(100, +y))]; };
 route('PUT', '/api/admin/facilities', ({ user, body }) => {
   need(user, can.directory(user), 'Only Front Office, Digital Marketing and IT can edit the directory');
   const list = (body.facilities || []).slice(0, 100);
@@ -560,7 +562,7 @@ route('PUT', '/api/admin/facilities', ({ user, body }) => {
     list.forEach((f, i) => {
       const name = String(f.name || '').trim().slice(0, 120); if (!name) return;
       const vals = [name, String(f.hours || '').slice(0, 200), Math.max(0, Math.min(24, +f.open_from || 0)), Math.max(0, Math.min(24, f.open_to === '' || f.open_to == null ? 24 : +f.open_to)),
-        Math.max(0, Math.min(100, +f.x || 50)), Math.max(0, Math.min(100, +f.y || 50)), String(f.item_slug || '') || null, i, user.id, now()];
+        ...pinXY(f), String(f.item_slug || '') || null, i, user.id, now()];
       if (f.id) { q('UPDATE facilities SET name=?,hours=?,open_from=?,open_to=?,x=?,y=?,item_slug=?,sort=?,updated_by=?,updated_at=? WHERE id=?').run(...vals, +f.id); keep.push(+f.id); }
       else { const r = q('INSERT INTO facilities(key,name,hours,open_from,open_to,x,y,item_slug,sort,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(slugify(name) + '-' + Date.now().toString(36), ...vals); keep.push(Number(r.lastInsertRowid)); }
     });

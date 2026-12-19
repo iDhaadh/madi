@@ -373,10 +373,10 @@ async function vDirectory() {
     $('#fac').innerHTML = fac.map((f, i) => `<tr data-i="${i}"><td><input class="in" data-k="name" value="${esc(f.name)}" ${dis}></td><td><input class="in" data-k="hours" value="${esc(f.hours || '')}" ${dis}></td>
       <td><input class="in" data-k="open_from" type="number" min="0" max="24" style="width:70px" value="${f.open_from ?? 0}" ${dis}></td><td><input class="in" data-k="open_to" type="number" min="0" max="24" style="width:70px" value="${f.open_to ?? 24}" ${dis}></td>
       <td><select class="in" data-k="item_slug" ${dis}><option value="">None</option>${S.boot.slugs.map(s => `<option value="${esc(s.slug)}" ${s.slug === f.item_slug ? 'selected' : ''}>${esc(s.n)}</option>`).join('')}</select></td>
-      <td><button class="btn o s" data-pin="${i}" ${dis}>Place pin</button></td>${ed ? `<td><button class="iconb" data-fdel="${i}" aria-label="Remove">×</button></td>` : ''}</tr>`).join('');
+      <td><button class="btn o s" data-pin="${i}" ${dis}>${hasPin(f) ? 'Move pin' : 'Place pin'}</button>${hasPin(f) ? '' : '<div class="muted small">Not on map</div>'}</td>${ed ? `<td><button class="iconb" data-fdel="${i}" aria-label="Remove">×</button></td>` : ''}</tr>`).join('');
     $$('#fac [data-k]').forEach(inp => inp.oninput = () => { fac[+inp.closest('tr').dataset.i][inp.dataset.k] = inp.value; if (inp.dataset.k === 'name') drawMap(); });
     $$('[data-fdel]').forEach(b => b.onclick = () => { fac.splice(+b.dataset.fdel, 1); drawFac(); });
-    $$('[data-pin]').forEach(b => b.onclick = () => pinPicker(fac, +b.dataset.pin, M, drawMap));
+    $$('[data-pin]').forEach(b => b.onclick = () => pinPicker(fac, +b.dataset.pin, M, drawFac));
     drawMap();
   };
   let bro = D.brochures.map(b => ({ ...b }));
@@ -400,7 +400,7 @@ async function vDirectory() {
     if (!(await confirmBox('Go back to the placeholder drawing?', 'Guests will see the simple island drawing instead of the uploaded map. Pins stay where they are.', 'Use the placeholder'))) return;
     await api('PUT', '/api/admin/kv/map', { value: null }); M = null; drawMap(); toast('Placeholder map restored');
   });
-  $('#addFac').onclick = () => { fac.push({ name: '', hours: '', open_from: 0, open_to: 24, x: 50, y: 50, item_slug: '' }); drawFac(); $('#fac tr:last-child input').focus(); };
+  $('#addFac').onclick = () => { fac.push({ name: '', hours: '', open_from: 0, open_to: 24, x: null, y: null, item_slug: '' }); drawFac(); $('#fac tr:last-child input').focus(); };
   $('#saveFac').onclick = run(async () => { await api('PUT', '/api/admin/facilities', { facilities: fac }); toast('Facilities saved'); vDirectory(); });
   $('#addBro').onclick = () => { bro.push({ n: '', url: '' }); drawBro(); };
   $('#saveBro').onclick = run(async () => { await api('PUT', '/api/admin/kv/brochures', { value: bro }); toast('Brochures saved'); });
@@ -414,11 +414,13 @@ async function vDirectory() {
 // The island map: the uploaded picture (M = {url,w,h}) or the placeholder drawing.
 // Pins are percentages: x of the width, y of the height, so they stay put at any size.
 const MAP_PLACEHOLDER = '<rect width="100" height="100" fill="#9fe3dc"/><ellipse cx="50" cy="50" rx="44" ry="30" fill="#fff1d6"/><ellipse cx="50" cy="49" rx="38" ry="24" fill="#9bd68a"/><rect x="52.6" y="73" width="2.8" height="16" fill="#b98a5a"/>';
+const hasPin = (o) => o.x != null && o.y != null && o.x !== '' && o.y !== '';
 function mapSvg(M, fac, { sel = -1, labels = false, id = '', dim = false } = {}) {
   const H = M ? +(100 * M.h / M.w).toFixed(3) : 100;
   const bg = M ? `<image href="${esc(M.url)}" width="100" height="${H}" preserveAspectRatio="none"/>` : MAP_PLACEHOLDER;
   const pins = fac.map((o, j) => {
-    const x = o.x ?? 50, y = (o.y ?? 50) * H / 100, on = j === sel;
+    if (!hasPin(o)) return ''; // no pin yet, or removed
+    const x = +o.x, y = +o.y * H / 100, on = j === sel;
     if (!on && dim) return `<circle cx="${x}" cy="${y}" r="1.4" fill="#0b4a55" stroke="#fff" stroke-width=".35" opacity=".6"/>`;
     return `<circle cx="${x}" cy="${y}" r="${on ? 2.6 : 1.7}" fill="${on ? '#ff6b55' : '#0b4a55'}" stroke="#fff" stroke-width=".6"/>${labels || on ? `<text x="${x}" y="${y - (on ? 3.6 : 2.7)}" text-anchor="middle" font-size="${on ? 2.8 : 2.1}" font-family="Jost, sans-serif" font-weight="500" fill="#0b2f36" stroke="#fff" stroke-width=".7" paint-order="stroke">${esc(o.name || o.n || '')}</text>` : ''}`;
   }).join('');
@@ -428,11 +430,12 @@ function mapSvg(M, fac, { sel = -1, labels = false, id = '', dim = false } = {})
 function pinPicker(fac, i, M, after) {
   const f = fac[i];
   const map = (x, y) => mapSvg(M, fac.map((o, j) => j === i ? { ...o, x, y } : o), { sel: i, dim: true, id: 'pm' });
-  let x = f.x ?? 50, y = f.y ?? 50;
+  let x = hasPin(f) ? +f.x : null, y = hasPin(f) ? +f.y : null;
   modal(`<h2>Place “${esc(f.name || 'facility')}” on the map</h2><p class="muted small" style="margin-top:6px">Click where it is. Small dots are the other places.${M ? '' : ' This is the placeholder drawing: upload the resort’s map under Island map first.'}</p><div class="mappick" id="mpw">${map(x, y)}</div>
-   <div class="btns"><button class="btn o" data-x>Cancel</button><button class="btn" id="pmOk">Use this position</button></div>`, d => {
-    const bind = () => $('#pm').onclick = (e) => { const r = $('#pm').getBoundingClientRect(); x = +((e.clientX - r.left) / r.width * 100).toFixed(1); y = +((e.clientY - r.top) / r.height * 100).toFixed(1); $('#mpw').innerHTML = map(x, y); bind(); };
+   <div class="btns">${hasPin(f) ? '<button class="btn o" id="pmRm" style="margin-right:auto">Remove pin</button>' : ''}<button class="btn o" data-x>Cancel</button><button class="btn" id="pmOk" ${hasPin(f) ? '' : 'disabled'}>Use this position</button></div>`, d => {
+    const bind = () => $('#pm').onclick = (e) => { const r = $('#pm').getBoundingClientRect(); x = +((e.clientX - r.left) / r.width * 100).toFixed(1); y = +((e.clientY - r.top) / r.height * 100).toFixed(1); $('#mpw').innerHTML = map(x, y); $('#pmOk').disabled = false; bind(); };
     bind(); $('#pmOk').onclick = () => { f.x = x; f.y = y; closeModal(); after && after(); toast('Pin placed; remember to save facilities'); };
+    if ($('#pmRm')) $('#pmRm').onclick = () => { f.x = null; f.y = null; closeModal(); after && after(); toast('Pin removed; remember to save facilities'); };
   });
 }
 
