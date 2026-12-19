@@ -144,8 +144,10 @@ td .in{min-height:38px;padding:6px 9px;font-size:15px}
 .evc[disabled]{cursor:default}
 
 /* map picker */
-.mappick{position:relative;max-width:520px;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:crosshair}
-.mappick svg{display:block;width:100%;height:auto}
+.mapov{border-radius:12px;overflow:hidden;border:1px solid var(--line);max-width:900px}
+#dlg:has(.mappick){width:min(1100px,94vw)}
+.mapov svg,.mappick svg{display:block;height:auto;margin:0 auto}
+.mappick{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:crosshair}
 
 /* login */
 .login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

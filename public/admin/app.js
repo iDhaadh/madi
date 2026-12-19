@@ -44,16 +44,22 @@ const thumb = (d) => d.photos?.[0] ? `<span class="thumb" style="background-imag
 const editable = () => S.boot.sections.filter(s => !s.link && canEdit(s.id));
 
 // Resize photos in the browser before upload (keeps pages fast on resort Wi-Fi).
-async function fileToData(file) {
+// Maps are kept larger (max 2600 px) and sharper so small labels stay readable when guests zoom in.
+async function fileToData(file, max = 1600, quality = 0.82) {
   if (file.type === 'application/pdf') return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
   if (!/^image\//.test(file.type)) throw new Error('Please choose a photo or a PDF');
   const img = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.82);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); // transparent PNGs get white, not black
+  g.drawImage(img, 0, 0, c.width, c.height);
+  return { data: c.toDataURL('image/jpeg', quality), w: c.width, h: c.height };
 }
-async function upload(file) { const data = await fileToData(file); return api('POST', '/api/admin/media', { name: file.name, data }); }
+async function upload(file, max, quality) {
+  const d = await fileToData(file, max, quality), data = typeof d === 'string' ? d : d.data;
+  const r = await api('POST', '/api/admin/media', { name: file.name, data });
+  return typeof d === 'string' ? r : { ...r, w: d.w, h: d.h };
+}
 
 // ------------------------------------------------------------ shell
 async function start() {
@@ -334,7 +340,12 @@ async function vDirectory() {
   const D = await api('GET', '/api/admin/directory');
   const ed = P().directory, hy = P().settings || P().directory;
   const dis = ed ? '' : 'disabled';
-  let fac = D.facilities.map(f => ({ ...f }));
+  let fac = D.facilities.map(f => ({ ...f })), M = D.map;
+  const drawMap = () => {
+    $('#mapov').innerHTML = mapSvg(M, fac, { labels: true });
+    if (!ed) return;
+    $('#mapLbl').textContent = M ? 'Replace map' : 'Upload map'; $('#mapRm').hidden = !M;
+  };
   const pairRows = (key, rows, a, b) => `<div class="tw"><table><thead><tr><th>${a}</th><th>${b}</th>${ed ? '<th></th>' : ''}</tr></thead><tbody id="${key}">${rows.map(r => `<tr><td><input class="in" value="${esc(r[0])}" ${dis}></td><td><input class="in" value="${esc(r[1])}" ${dis}></td>${ed ? '<td><button class="iconb" data-del aria-label="Remove row">×</button></td>' : ''}</tr>`).join('')}</tbody></table></div>${ed ? `<div class="btns" style="margin-top:10px"><button class="btn o s" data-addrow="${key}">+ Add row</button><button class="btn s" data-savekv="${key}">Save</button></div>` : ''}`;
   $('#main').innerHTML = `
   <div class="head"><div><h1>Resort Directory</h1><p class="muted">Facilities, opening hours, meal plans and essential information. ${ed ? 'Saving here updates the guest site straight away.' : 'View only: Front Office, Digital Marketing and IT can edit.'}</p></div></div>
@@ -344,6 +355,10 @@ async function vDirectory() {
    <div><label class="f" for="hhr">Hours</label><input class="in" id="hhr" value="${esc(D.hiyani.hours || '')}" ${hy ? '' : 'disabled'}></div>
    <div><label class="f" for="hld">Card link lasts <small>days; longer than your longest usual stay</small></label><input class="in" id="hld" type="number" min="1" max="60" value="${D.hiyani.link_days || 14}" ${hy ? '' : 'disabled'}></div></div>
    ${hy ? '<div class="btns" style="margin-top:12px"><button class="btn s" id="saveHy">Save Hiyani contact</button></div>' : ''}</section>
+  <section class="panel" style="margin-bottom:16px"><div class="ph"><h2>Island map</h2></div>
+   <p class="hint" style="margin-top:-4px">Upload the resort’s illustrated map as a JPEG or PNG. Then use <b>Place pin</b> on each outlet and public area below and save. Guests see the map and pins in Resort Directory.</p>
+   <div class="mapov" id="mapov"></div>
+   ${ed ? `<div class="btns" style="margin-top:10px"><label class="btn o s" style="cursor:pointer"><span id="mapLbl"></span><input type="file" accept="image/jpeg,image/png,image/webp" id="mapF" hidden></label><button class="btn o s" id="mapRm" hidden>Use the placeholder</button></div>` : ''}</section>
   <section class="panel" style="margin-bottom:16px"><div class="ph"><h2>Facilities and opening hours</h2></div>
    <div class="tw"><table><thead><tr><th>Name</th><th>Hours shown to guests</th><th>Opens</th><th>Closes</th><th>Links to</th><th>Map</th>${ed ? '<th></th>' : ''}</tr></thead><tbody id="fac"></tbody></table></div>
    <p class="hint">Opens and Closes are hours from 0 to 24 and drive the “Open now” label. Use 0 and 24 for places that never close.</p>
@@ -359,9 +374,10 @@ async function vDirectory() {
       <td><input class="in" data-k="open_from" type="number" min="0" max="24" style="width:70px" value="${f.open_from ?? 0}" ${dis}></td><td><input class="in" data-k="open_to" type="number" min="0" max="24" style="width:70px" value="${f.open_to ?? 24}" ${dis}></td>
       <td><select class="in" data-k="item_slug" ${dis}><option value="">None</option>${S.boot.slugs.map(s => `<option value="${esc(s.slug)}" ${s.slug === f.item_slug ? 'selected' : ''}>${esc(s.n)}</option>`).join('')}</select></td>
       <td><button class="btn o s" data-pin="${i}" ${dis}>Place pin</button></td>${ed ? `<td><button class="iconb" data-fdel="${i}" aria-label="Remove">×</button></td>` : ''}</tr>`).join('');
-    $$('#fac [data-k]').forEach(inp => inp.oninput = () => { fac[+inp.closest('tr').dataset.i][inp.dataset.k] = inp.value; });
+    $$('#fac [data-k]').forEach(inp => inp.oninput = () => { fac[+inp.closest('tr').dataset.i][inp.dataset.k] = inp.value; if (inp.dataset.k === 'name') drawMap(); });
     $$('[data-fdel]').forEach(b => b.onclick = () => { fac.splice(+b.dataset.fdel, 1); drawFac(); });
-    $$('[data-pin]').forEach(b => b.onclick = () => pinPicker(fac, +b.dataset.pin));
+    $$('[data-pin]').forEach(b => b.onclick = () => pinPicker(fac, +b.dataset.pin, M, drawMap));
+    drawMap();
   };
   let bro = D.brochures.map(b => ({ ...b }));
   const drawBro = () => {
@@ -373,6 +389,17 @@ async function vDirectory() {
   drawFac(); drawBro();
   if (hy) $('#saveHy').onclick = run(async () => { await api('PUT', '/api/admin/kv/hiyani', { value: { wa: $('#hwa').value, ext: $('#hext').value, hours: $('#hhr').value, link_days: $('#hld').value } }); toast('Hiyani desk saved'); });
   if (!ed) return;
+  $('#mapF').onchange = run(async () => {
+    const f = $('#mapF').files[0]; if (!f) return; $('#mapF').value = '';
+    toast('Uploading the map…');
+    const r = await upload(f, 2600, 0.88);
+    await api('PUT', '/api/admin/kv/map', { value: { url: r.url, w: r.w, h: r.h } });
+    M = { url: r.url, w: r.w, h: r.h }; drawMap(); toast('Map saved. Now check each pin is in the right place.');
+  });
+  $('#mapRm').onclick = run(async () => {
+    if (!(await confirmBox('Go back to the placeholder drawing?', 'Guests will see the simple island drawing instead of the uploaded map. Pins stay where they are.', 'Use the placeholder'))) return;
+    await api('PUT', '/api/admin/kv/map', { value: null }); M = null; drawMap(); toast('Placeholder map restored');
+  });
   $('#addFac').onclick = () => { fac.push({ name: '', hours: '', open_from: 0, open_to: 24, x: 50, y: 50, item_slug: '' }); drawFac(); $('#fac tr:last-child input').focus(); };
   $('#saveFac').onclick = run(async () => { await api('PUT', '/api/admin/facilities', { facilities: fac }); toast('Facilities saved'); vDirectory(); });
   $('#addBro').onclick = () => { bro.push({ n: '', url: '' }); drawBro(); };
@@ -384,15 +411,28 @@ async function vDirectory() {
     await api('PUT', '/api/admin/kv/' + k, { value: rows }); toast('Saved');
   }));
 }
-function pinPicker(fac, i) {
+// The island map: the uploaded picture (M = {url,w,h}) or the placeholder drawing.
+// Pins are percentages: x of the width, y of the height, so they stay put at any size.
+const MAP_PLACEHOLDER = '<rect width="100" height="100" fill="#9fe3dc"/><ellipse cx="50" cy="50" rx="44" ry="30" fill="#fff1d6"/><ellipse cx="50" cy="49" rx="38" ry="24" fill="#9bd68a"/><rect x="52.6" y="73" width="2.8" height="16" fill="#b98a5a"/>';
+function mapSvg(M, fac, { sel = -1, labels = false, id = '', dim = false } = {}) {
+  const H = M ? +(100 * M.h / M.w).toFixed(3) : 100;
+  const bg = M ? `<image href="${esc(M.url)}" width="100" height="${H}" preserveAspectRatio="none"/>` : MAP_PLACEHOLDER;
+  const pins = fac.map((o, j) => {
+    const x = o.x ?? 50, y = (o.y ?? 50) * H / 100, on = j === sel;
+    if (!on && dim) return `<circle cx="${x}" cy="${y}" r="1.4" fill="#0b4a55" stroke="#fff" stroke-width=".35" opacity=".6"/>`;
+    return `<circle cx="${x}" cy="${y}" r="${on ? 2.6 : 1.7}" fill="${on ? '#ff6b55' : '#0b4a55'}" stroke="#fff" stroke-width=".6"/>${labels || on ? `<text x="${x}" y="${y - (on ? 3.6 : 2.7)}" text-anchor="middle" font-size="${on ? 2.8 : 2.1}" font-family="Jost, sans-serif" font-weight="500" fill="#0b2f36" stroke="#fff" stroke-width=".7" paint-order="stroke">${esc(o.name || o.n || '')}</text>` : ''}`;
+  }).join('');
+  // Width capped so a tall map still fits the screen without scrolling.
+  return `<svg viewBox="0 0 100 ${H}" ${id ? `id="${id}"` : ''} style="width:min(100%, ${(70 * 100 / H).toFixed(2)}vh)" role="img" aria-label="Island map">${bg}${pins}</svg>`;
+}
+function pinPicker(fac, i, M, after) {
   const f = fac[i];
-  const map = (x, y) => `<svg viewBox="0 0 100 100" id="pm"><rect width="100" height="100" fill="#9fe3dc"/><ellipse cx="50" cy="50" rx="44" ry="30" fill="#fff1d6"/><ellipse cx="50" cy="49" rx="38" ry="24" fill="#9bd68a"/><rect x="52.6" y="73" width="2.8" height="16" fill="#b98a5a"/>
-   ${fac.map((o, j) => j === i ? '' : `<circle cx="${o.x}" cy="${o.y}" r="1.6" fill="#0b4a55" opacity=".5"/>`).join('')}<circle cx="${x}" cy="${y}" r="3" fill="#ff6b55" stroke="#fff" stroke-width=".8"/></svg>`;
+  const map = (x, y) => mapSvg(M, fac.map((o, j) => j === i ? { ...o, x, y } : o), { sel: i, dim: true, id: 'pm' });
   let x = f.x ?? 50, y = f.y ?? 50;
-  modal(`<h2>Place “${esc(f.name || 'facility')}” on the map</h2><p class="muted small" style="margin-top:6px">Click where it is. Grey dots are the other facilities. Replace this placeholder with the resort’s illustrated map before launch.</p><div class="mappick" id="mpw">${map(x, y)}</div>
+  modal(`<h2>Place “${esc(f.name || 'facility')}” on the map</h2><p class="muted small" style="margin-top:6px">Click where it is. Small dots are the other places.${M ? '' : ' This is the placeholder drawing: upload the resort’s map under Island map first.'}</p><div class="mappick" id="mpw">${map(x, y)}</div>
    <div class="btns"><button class="btn o" data-x>Cancel</button><button class="btn" id="pmOk">Use this position</button></div>`, d => {
     const bind = () => $('#pm').onclick = (e) => { const r = $('#pm').getBoundingClientRect(); x = +((e.clientX - r.left) / r.width * 100).toFixed(1); y = +((e.clientY - r.top) / r.height * 100).toFixed(1); $('#mpw').innerHTML = map(x, y); bind(); };
-    bind(); $('#pmOk').onclick = () => { f.x = x; f.y = y; closeModal(); toast('Pin placed; remember to save facilities'); };
+    bind(); $('#pmOk').onclick = () => { f.x = x; f.y = y; closeModal(); after && after(); toast('Pin placed; remember to save facilities'); };
   });
 }
 

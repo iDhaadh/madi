@@ -145,7 +145,7 @@ function publicContent() {
   }
   const fac = q('SELECT * FROM facilities ORDER BY sort,id').all().map(f => ({ id: f.key, n: f.name, h: f.hours || '', o: [f.open_from ?? 0, f.open_to ?? 24], x: f.x, y: f.y, e: live.has(f.item_slug) ? f.item_slug : undefined }));
   const notices = q(`SELECT text FROM notices WHERE (starts IS NULL OR starts='' OR starts<=?) AND (ends IS NULL OR ends='' OR ends>=?) ORDER BY id DESC`).all(today, today).map(r => r.text);
-  return { HIYANI: kv.hiyani || {}, SECTIONS: sections, X: items, WEEK: week, FAC: fac, PLANS: kv.plans || [], ESS: kv.essentials || [], BROCHURES: kv.brochures || [], NOTICES: notices, generated: now() };
+  return { HIYANI: kv.hiyani || {}, SECTIONS: sections, X: items, WEEK: week, FAC: fac, PLANS: kv.plans || [], ESS: kv.essentials || [], BROCHURES: kv.brochures || [], MAP: kv.map || null, NOTICES: notices, generated: now() };
 }
 
 // ---------------------------------------------------------------- seeding
@@ -549,7 +549,7 @@ route('DELETE', '/api/admin/events/:id', ({ user, params }) => {
 route('GET', '/api/admin/directory', ({ user }) => {
   need(user, true);
   const kv = Object.fromEntries(q('SELECT key,value FROM kv').all().map(r => [r.key, J(r.value, null)]));
-  return { facilities: q('SELECT * FROM facilities ORDER BY sort,id').all(), hiyani: kv.hiyani || {}, plans: kv.plans || [], essentials: kv.essentials || [], brochures: kv.brochures || [] };
+  return { facilities: q('SELECT * FROM facilities ORDER BY sort,id').all(), hiyani: kv.hiyani || {}, plans: kv.plans || [], essentials: kv.essentials || [], brochures: kv.brochures || [], map: kv.map || null };
 });
 route('PUT', '/api/admin/facilities', ({ user, body }) => {
   need(user, can.directory(user), 'Only Front Office, Digital Marketing and IT can edit the directory');
@@ -569,10 +569,12 @@ route('PUT', '/api/admin/facilities', ({ user, body }) => {
 });
 route('PUT', '/api/admin/kv/:key', ({ user, params, body }) => {
   const k = params.key;
-  if (!['hiyani', 'plans', 'essentials', 'brochures'].includes(k)) fail(404, 'Unknown setting');
+  if (!['hiyani', 'plans', 'essentials', 'brochures', 'map'].includes(k)) fail(404, 'Unknown setting');
   need(user, k === 'hiyani' || k === 'plans' ? can.settings(user) || can.directory(user) : can.directory(user));
   let v = body.value;
   if (k === 'hiyani') v = { wa: String(v.wa || '').replace(/\D/g, '').slice(0, 15), ext: String(v.ext || '').slice(0, 10), hours: String(v.hours || '').slice(0, 60), link_days: Math.max(1, Math.min(60, Math.round(+v.link_days) || 14)) };
+  // The island map: an uploaded picture and its size. Pins are kept as percentages of it; null puts the placeholder back.
+  else if (k === 'map') { const u = String(v?.url || ''), w = Math.round(+v?.w), h = Math.round(+v?.h); v = u.startsWith('/uploads/') && w > 0 && h > 0 && w <= 20000 && h <= 20000 ? { url: u.slice(0, 200), w, h } : null; }
   else if (k === 'brochures') v = (Array.isArray(v) ? v : []).map(b => ({ n: String(b.n || '').slice(0, 120), url: String(b.url || '').startsWith('/uploads/') ? String(b.url) : '' })).filter(b => b.n);
   else v = (Array.isArray(v) ? v : []).map(r => [String(r[0] || '').slice(0, 120), String(r[1] || '').slice(0, 500)]).filter(r => r[0]);
   q('INSERT OR REPLACE INTO kv(key,value,updated_by,updated_at) VALUES(?,?,?,?)').run(k, JSON.stringify(v), user.id, now());
