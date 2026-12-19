@@ -111,6 +111,17 @@ This adds 60 days of simulated activity. It is marked as demo data, and the page
 node server.js --clear-demo
 ```
 
+## Hiyani butlers and their QR cards
+
+Each guest has their own butler, and a different butler is assigned for each stay. So the link between a guest and their butler is made on the guest's phone, not by villa.
+
+1. Under **Hiyani butlers**, Front Office, Digital Marketing or IT adds each butler with their photo and a resort work WhatsApp number, then prints their card. **Print all cards** puts four cards on each A4 page.
+2. At the welcome, the butler asks the guest to scan the card. It opens `https://<site>/?h=<code>`, and Madi shows "Ahmed is your Hiyani".
+3. From then on, every "Contact my Hiyani" message from that phone goes to that butler on WhatsApp. The link ends after the number of days set under **Resort Directory → Hiyani desk** (14 by default), or when the guest scans another butler's card. The guest can also choose "Message the Hiyani desk instead".
+4. Guests who haven't scanned a card reach the Hiyani desk number. Set a butler to **Off duty** while they are away, and their guests reach the desk. **New card** replaces a lost card, and the old one stops working at once.
+
+The guest site never receives the list of butlers. It can only look up one butler by the code on their card. Guest analytics shows how many guests scanned a card and what share of WhatsApp messages went straight to the guest's own butler.
+
 ## Deploy on a Linux server (Ubuntu or Debian)
 
 ```bash
@@ -143,7 +154,8 @@ Point the Cloudflare tunnel at `http://localhost:3000`.
   `node server.js --create-admin it.lead@yourdomain "IT Lead"`
   This prints a one-time password. Then add users under **Admin → Users**.
 - [ ] Replace the sample content with real experiences, prices, terms and photos.
-- [ ] Under **Resort Directory**, set the real Hiyani WhatsApp number and extension.
+- [ ] Under **Resort Directory**, set the real Hiyani desk WhatsApp number and extension.
+- [ ] Under **Hiyani butlers**, add every butler with a work WhatsApp number and print their cards.
 - [ ] Replace the placeholder island map in the guest site and the map picker with the resort's illustrated map.
 - [ ] Serve it over HTTPS behind a reverse proxy (IIS, nginx or Caddy) on a subdomain such as `madi.<resort domain>`. Set `HOST=127.0.0.1` and `MADI_SECURE_COOKIE=1`.
 - [ ] Back up `data/` and `uploads/` every night. The database is a single SQLite file.
@@ -157,7 +169,7 @@ server.js            API, database, sign-in, permissions, static files
 seed-data.json       Sample content loaded on first start
 seed-users.json      Test accounts (delete before going live)
 public/index.html    Guest site
-public/admin/        Content system (index.html, app.js, admin.css)
+public/admin/        Content system (index.html, app.js, admin.css, qr.js for the butler cards)
 data/                SQLite database (created on first start)
 uploads/             Uploaded photos and PDFs
 ```

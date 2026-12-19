@@ -195,3 +195,26 @@ th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--ink)}th.sort.o
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .demo{background:#fff6e5;border:1px solid #f6d79a;border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14.5px}
 .demo span{flex:1 1 300px}
+
+/* butlers and their QR cards */
+.face{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;background:var(--sea2);color:var(--sea);display:inline-grid;place-items:center;font-weight:600;font-size:15px}
+.face.lg{width:84px;height:84px;font-size:26px}
+.bf{display:flex;align-items:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+ol.steps{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14.5px}ol.steps li{margin:5px 0}
+.cardprev{display:flex;justify-content:center;margin:14px 0;zoom:.85}
+.bcard{width:90mm;height:128mm;box-sizing:border-box;border:1px solid #d5e5e4;border-radius:5mm;padding:7mm 6mm;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;color:#0b2f36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bc-top{display:flex;align-items:center;gap:2mm;font-family:Marcellus,Georgia,serif;font-size:15pt;color:#0b4a55}
+.bc-top svg{width:8mm;height:8mm}
+.bc-face{width:24mm;height:24mm;border-radius:50%;object-fit:cover;background:#e1f3f2;color:#0b4a55;display:grid;place-items:center;font-size:17pt;font-weight:600;margin:5mm 0 2.5mm}
+.bc-k{font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:#4c7a7f;margin:0}
+.bcard h2{font-size:19pt;margin:1mm 0 3mm;color:#0b2f36}
+.bc-qr{width:46mm;height:46mm}.bc-qr svg{width:100%;height:100%;display:block}
+.bc-s{font-size:8.5pt;line-height:1.45;color:#3d5f63;margin:3mm 0 0}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff}
+ body>*:not(#print){display:none!important}
+ #print{display:grid!important;grid-template-columns:repeat(2,90mm);gap:8mm;justify-content:center}
+ .bcard{break-inside:avoid}
+}

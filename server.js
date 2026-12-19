@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT NOT NULL, updated
 CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY, text TEXT NOT NULL, starts TEXT, ends TEXT, created_by INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY, file TEXT NOT NULL, name TEXT, mime TEXT, size INTEGER, uploaded_by INTEGER, at TEXT);
 CREATE TABLE IF NOT EXISTS stats(slug TEXT NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(slug,kind,day));
+-- Butlers (Hiyani). code = the random part of the link on their personal QR card; a new code makes old cards stop working.
+CREATE TABLE IF NOT EXISTS butlers(id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, name TEXT NOT NULL, photo TEXT, wa TEXT NOT NULL DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1, updated_by INTEGER, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, user_id INTEGER, action TEXT, target TEXT, at TEXT);
 -- Anonymous guest activity. visitor = random id kept on the guest's phone; no names, IPs or room numbers are stored.
 CREATE TABLE IF NOT EXISTS guest_activity(id INTEGER PRIMARY KEY, at TEXT NOT NULL, day TEXT NOT NULL, hour INTEGER, dow INTEGER, kind TEXT NOT NULL,
@@ -223,8 +226,9 @@ const need = (u, ok, msg = 'You do not have permission to do this') => { if (!u)
 // public
 route('GET', '/api/public/content', () => publicContent(), { pub: true });
 // Guest activity. Kinds: page (a screen was opened), hiyani (Contact my Hiyani opened), wa (WhatsApp tapped),
-// copy (message copied), save / unsave (My list), search (q + number of results n), listsend (whole list sent).
-const KINDS = new Set(['page', 'hiyani', 'wa', 'copy', 'save', 'unsave', 'search', 'listsend']);
+// copy (message copied), save / unsave (My list), search (q + number of results n), listsend (whole list sent),
+// link (guest scanned a butler's card; slug = the card code). For wa, ref says whether it went to the guest's own butler or the desk.
+const KINDS = new Set(['page', 'hiyani', 'wa', 'copy', 'save', 'unsave', 'search', 'listsend', 'link']);
 const PAGES = new Set(['home', 'explore', 'section', 'exp', 'whatson', 'map', 'mylist', 'search']);
 const trackRate = new Map(); // ip -> [count, windowStart]
 function resortParts(d = new Date()) {
@@ -242,11 +246,22 @@ route('POST', '/api/public/track', ({ body, req }) => {
   if (++r[0] > 240) return { ok: false }; trackRate.set(ip, r);
   if (!KINDS.has(body.kind)) return { ok: false };
   const t = (v, m) => v == null || v === '' ? null : String(v).slice(0, m).replace(/[\u0000-\u001f]/g, '');
-  insEvent({ kind: body.kind, page: PAGES.has(body.page) ? body.page : null, slug: t(body.slug, 80), ref: PAGES.has(body.ref) ? body.ref : body.ref === 'direct' ? 'direct' : null,
+  insEvent({ kind: body.kind, page: PAGES.has(body.page) ? body.page : null, slug: t(body.slug, 80), ref: PAGES.has(body.ref) || ['direct', 'butler', 'desk'].includes(body.ref) ? body.ref : null,
     src: t(String(body.src || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''), 40), q: body.kind === 'search' ? t(String(body.q || '').toLowerCase().trim(), 60) : null,
     n: Number.isFinite(+body.n) ? Math.min(999, Math.max(0, +body.n)) : null, v: t(body.v, 40), s: t(body.s, 40),
     dev: ['phone', 'tablet', 'desktop'].includes(body.dev) ? body.dev : null, lang: t(String(body.lang || '').toLowerCase().replace(/[^a-z-]/g, ''), 10) });
   return { ok: true };
+}, { pub: true });
+
+// One butler, looked up by the code on their card. The guest site never receives the full list of numbers.
+const butlerRate = new Map();
+route('GET', '/api/public/hiyani/:code', ({ params, req }) => {
+  const ip = clientIp(req), r = butlerRate.get(ip) || [0, Date.now()];
+  if (Date.now() - r[1] > 60e3) { r[0] = 0; r[1] = Date.now(); }
+  if (++r[0] > 30) fail(429, 'Too many requests'); butlerRate.set(ip, r);
+  const b = q('SELECT code,name,photo,wa FROM butlers WHERE code=? AND active=1').get(String(params.code).toLowerCase());
+  if (!b) fail(404, 'This card is no longer active');
+  return { code: b.code, name: b.name, photo: b.photo || '', wa: b.wa };
 }, { pub: true });
 
 // auth
@@ -318,7 +333,7 @@ route('GET', '/api/admin/analytics', ({ user, url }) => {
   const R = (sql, a = from, b = to) => q(sql).all(a, b);
   const totals = (a, b) => {
     const t = q(`SELECT COUNT(DISTINCT visitor) visitors, COUNT(DISTINCT session) sessions, SUM(kind='page') pages, SUM(kind='page' AND page='exp') exp,
-      SUM(kind='hiyani') hiyani, SUM(kind='wa') wa, SUM(kind='copy') copy, SUM(kind='save') saves, SUM(kind='search') searches, SUM(kind='listsend') listsend,
+      SUM(kind='hiyani') hiyani, SUM(kind='wa') wa, SUM(kind='wa' AND ref='butler') wa_butler, COUNT(DISTINCT CASE WHEN kind='link' THEN visitor END) linked, SUM(kind='copy') copy, SUM(kind='save') saves, SUM(kind='search') searches, SUM(kind='listsend') listsend,
       COUNT(DISTINCT CASE WHEN kind='page' AND page='exp' THEN session END) exp_sessions, COUNT(DISTINCT CASE WHEN kind='hiyani' THEN session END) hiyani_sessions
       FROM guest_activity WHERE ${W}`).get(a, b);
     t.returning = q(`SELECT COUNT(*) c FROM (SELECT visitor FROM guest_activity WHERE ${W} AND visitor IS NOT NULL GROUP BY visitor HAVING COUNT(DISTINCT day)>1)`).get(a, b).c;
@@ -557,11 +572,47 @@ route('PUT', '/api/admin/kv/:key', ({ user, params, body }) => {
   if (!['hiyani', 'plans', 'essentials', 'brochures'].includes(k)) fail(404, 'Unknown setting');
   need(user, k === 'hiyani' || k === 'plans' ? can.settings(user) || can.directory(user) : can.directory(user));
   let v = body.value;
-  if (k === 'hiyani') v = { wa: String(v.wa || '').replace(/\D/g, '').slice(0, 15), ext: String(v.ext || '').slice(0, 10), hours: String(v.hours || '').slice(0, 60) };
+  if (k === 'hiyani') v = { wa: String(v.wa || '').replace(/\D/g, '').slice(0, 15), ext: String(v.ext || '').slice(0, 10), hours: String(v.hours || '').slice(0, 60), link_days: Math.max(1, Math.min(60, Math.round(+v.link_days) || 14)) };
   else if (k === 'brochures') v = (Array.isArray(v) ? v : []).map(b => ({ n: String(b.n || '').slice(0, 120), url: String(b.url || '').startsWith('/uploads/') ? String(b.url) : '' })).filter(b => b.n);
   else v = (Array.isArray(v) ? v : []).map(r => [String(r[0] || '').slice(0, 120), String(r[1] || '').slice(0, 500)]).filter(r => r[0]);
   q('INSERT OR REPLACE INTO kv(key,value,updated_by,updated_at) VALUES(?,?,?,?)').run(k, JSON.stringify(v), user.id, now());
   audit(user.id, 'updated', k); return { ok: true };
+});
+// butlers: Front Office, Digital Marketing and IT keep the list; changes are live straight away
+const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const newCode = () => { let c; do { c = [...crypto.randomBytes(6)].map(x => CODE_CHARS[x % CODE_CHARS.length]).join(''); } while (q('SELECT 1 FROM butlers WHERE code=?').get(c)); return c; };
+const cleanButler = (b) => {
+  const name = String(b.name || '').trim().slice(0, 60); if (!name) fail(400, 'Enter the butler’s name');
+  const wa = String(b.wa || '').replace(/\D/g, '').slice(0, 15); if (wa.length < 7) fail(400, 'Enter a WhatsApp number with the country code, for example 9607xxxxxx');
+  const photo = String(b.photo || ''); return { name, wa, photo: photo.startsWith('/uploads/') ? photo.slice(0, 200) : '', active: b.active === false ? 0 : 1 };
+};
+route('GET', '/api/admin/butlers', ({ user }) => {
+  need(user, true);
+  const since = resortDate(new Date(Date.now() - 30 * 864e5));
+  const links = Object.fromEntries(q(`SELECT slug, COUNT(DISTINCT visitor) n FROM guest_activity WHERE kind='link' AND day>=? GROUP BY slug`).all(since).map(r => [r.slug, r.n]));
+  return { butlers: q('SELECT b.*, u.name updated_by_name FROM butlers b LEFT JOIN users u ON u.id=b.updated_by ORDER BY b.active DESC, b.name').all().map(b => ({ ...b, linked30: links[b.code] || 0 })) };
+});
+route('POST', '/api/admin/butlers', ({ user, body }) => {
+  need(user, can.directory(user), 'Only Front Office, Digital Marketing and IT can manage butlers');
+  const b = cleanButler(body);
+  q('INSERT INTO butlers(code,name,photo,wa,active,updated_by,updated_at) VALUES(?,?,?,?,?,?,?)').run(newCode(), b.name, b.photo, b.wa, b.active, user.id, now());
+  audit(user.id, 'butler added', b.name); return { ok: true };
+});
+route('PUT', '/api/admin/butlers/:id', ({ user, params, body }) => {
+  need(user, can.directory(user), 'Only Front Office, Digital Marketing and IT can manage butlers');
+  const old = q('SELECT * FROM butlers WHERE id=?').get(+params.id); if (!old) fail(404, 'Not found');
+  const b = cleanButler(body);
+  q('UPDATE butlers SET name=?,photo=?,wa=?,active=?,updated_by=?,updated_at=? WHERE id=?').run(b.name, b.photo, b.wa, b.active, user.id, now(), old.id);
+  audit(user.id, 'butler updated', b.name); return { ok: true };
+});
+route('POST', '/api/admin/butlers/:id/newcode', ({ user, params }) => {
+  need(user, can.directory(user)); const old = q('SELECT * FROM butlers WHERE id=?').get(+params.id); if (!old) fail(404, 'Not found');
+  q('UPDATE butlers SET code=?,updated_by=?,updated_at=? WHERE id=?').run(newCode(), user.id, now(), old.id);
+  audit(user.id, 'butler card replaced', old.name); return { ok: true };
+});
+route('DELETE', '/api/admin/butlers/:id', ({ user, params }) => {
+  need(user, can.directory(user)); const old = q('SELECT * FROM butlers WHERE id=?').get(+params.id); if (!old) fail(404, 'Not found');
+  q('DELETE FROM butlers WHERE id=?').run(old.id); audit(user.id, 'butler removed', old.name); return { ok: true };
 });
 route('GET', '/api/admin/notices', ({ user }) => { need(user, true); return { notices: q('SELECT n.*, u.name by_name FROM notices n LEFT JOIN users u ON u.id=n.created_by ORDER BY id DESC').all(), today: resortDate() }; });
 route('POST', '/api/admin/notices', ({ user, body }) => {

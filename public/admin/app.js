@@ -78,7 +78,7 @@ function render() {
     <div class="grp">Guest sections</div>
     ${S.boot.sections.map(s => s.link ? '' : nav('section/' + s.id, esc(s.name) + (canEdit(s.id) ? '' : ' <small style="opacity:.6;margin-left:auto">view</small>'))).join('')}
     <div class="grp">Schedules and information</div>
-    ${nav('events', 'What’s On')}${nav('directory', 'Resort Directory')}${nav('notices', 'Notices')}
+    ${nav('events', 'What’s On')}${nav('directory', 'Resort Directory')}${nav('butlers', 'Hiyani butlers')}${nav('notices', 'Notices')}
     <div class="grp">Admin</div>
     ${P().users ? nav('users', 'Users') : ''}${['admin', 'approver', 'viewer'].includes(S.me.role) ? nav('activity', 'Activity log') : ''}${nav('account', 'My account')}
     <a href="/" target="_blank" rel="noopener">Open guest site ↗</a>
@@ -88,7 +88,7 @@ function render() {
   </div>`;
   $('#menuB').onclick = () => { S.sideOpen = !S.sideOpen; $('.side').classList.toggle('open', S.sideOpen); };
   $('#logout').onclick = run(async (e) => { e.preventDefault(); await api('POST', '/api/logout'); S.me = null; location.hash = ''; render(); });
-  const views = { analytics: vAnalytics, dashboard: vDash, section: vSection, item: vItem, new: vNew, events: vEvents, directory: vDirectory, notices: vNotices, users: vUsers, activity: vActivity, account: vAccount };
+  const views = { analytics: vAnalytics, dashboard: vDash, section: vSection, item: vItem, new: vNew, events: vEvents, directory: vDirectory, butlers: vButlers, notices: vNotices, users: vUsers, activity: vActivity, account: vAccount };
   run(views[view] || vDash)(arg);
 }
 async function refreshBoot() { S.boot = await api('GET', '/api/admin/bootstrap'); }
@@ -338,10 +338,11 @@ async function vDirectory() {
   const pairRows = (key, rows, a, b) => `<div class="tw"><table><thead><tr><th>${a}</th><th>${b}</th>${ed ? '<th></th>' : ''}</tr></thead><tbody id="${key}">${rows.map(r => `<tr><td><input class="in" value="${esc(r[0])}" ${dis}></td><td><input class="in" value="${esc(r[1])}" ${dis}></td>${ed ? '<td><button class="iconb" data-del aria-label="Remove row">×</button></td>' : ''}</tr>`).join('')}</tbody></table></div>${ed ? `<div class="btns" style="margin-top:10px"><button class="btn o s" data-addrow="${key}">+ Add row</button><button class="btn s" data-savekv="${key}">Save</button></div>` : ''}`;
   $('#main').innerHTML = `
   <div class="head"><div><h1>Resort Directory</h1><p class="muted">Facilities, opening hours, meal plans and essential information. ${ed ? 'Saving here updates the guest site straight away.' : 'View only: Front Office, Digital Marketing and IT can edit.'}</p></div></div>
-  <section class="panel" style="margin-bottom:16px"><div class="ph"><h2>Hiyani contact</h2></div><p class="hint" style="margin-top:-4px">Used by every “Contact my Hiyani” button.</p>
+  <section class="panel" style="margin-bottom:16px"><div class="ph"><h2>Hiyani desk</h2><a href="#butlers" class="small">Butlers and QR cards</a></div><p class="hint" style="margin-top:-4px">Guests who have scanned their butler’s card message that butler directly. Everyone else reaches this desk number.</p>
    <div class="two"><div><label class="f" for="hwa">WhatsApp number <small>country code first, digits only</small></label><input class="in" id="hwa" inputmode="tel" value="${esc(D.hiyani.wa || '')}" ${hy ? '' : 'disabled'}></div>
    <div><label class="f" for="hext">Villa phone extension</label><input class="in" id="hext" value="${esc(D.hiyani.ext || '')}" ${hy ? '' : 'disabled'}></div>
-   <div><label class="f" for="hhr">Hours</label><input class="in" id="hhr" value="${esc(D.hiyani.hours || '')}" ${hy ? '' : 'disabled'}></div></div>
+   <div><label class="f" for="hhr">Hours</label><input class="in" id="hhr" value="${esc(D.hiyani.hours || '')}" ${hy ? '' : 'disabled'}></div>
+   <div><label class="f" for="hld">Card link lasts <small>days; longer than your longest usual stay</small></label><input class="in" id="hld" type="number" min="1" max="60" value="${D.hiyani.link_days || 14}" ${hy ? '' : 'disabled'}></div></div>
    ${hy ? '<div class="btns" style="margin-top:12px"><button class="btn s" id="saveHy">Save Hiyani contact</button></div>' : ''}</section>
   <section class="panel" style="margin-bottom:16px"><div class="ph"><h2>Facilities and opening hours</h2></div>
    <div class="tw"><table><thead><tr><th>Name</th><th>Hours shown to guests</th><th>Opens</th><th>Closes</th><th>Links to</th><th>Map</th>${ed ? '<th></th>' : ''}</tr></thead><tbody id="fac"></tbody></table></div>
@@ -370,7 +371,7 @@ async function vDirectory() {
     $$('[data-bdel]').forEach(b => b.onclick = () => { bro.splice(+b.dataset.bdel, 1); drawBro(); });
   };
   drawFac(); drawBro();
-  if (hy) $('#saveHy').onclick = run(async () => { await api('PUT', '/api/admin/kv/hiyani', { value: { wa: $('#hwa').value, ext: $('#hext').value, hours: $('#hhr').value } }); toast('Hiyani contact saved'); });
+  if (hy) $('#saveHy').onclick = run(async () => { await api('PUT', '/api/admin/kv/hiyani', { value: { wa: $('#hwa').value, ext: $('#hext').value, hours: $('#hhr').value, link_days: $('#hld').value } }); toast('Hiyani desk saved'); });
   if (!ed) return;
   $('#addFac').onclick = () => { fac.push({ name: '', hours: '', open_from: 0, open_to: 24, x: 50, y: 50, item_slug: '' }); drawFac(); $('#fac tr:last-child input').focus(); };
   $('#saveFac').onclick = run(async () => { await api('PUT', '/api/admin/facilities', { facilities: fac }); toast('Facilities saved'); vDirectory(); });
@@ -392,6 +393,75 @@ function pinPicker(fac, i) {
    <div class="btns"><button class="btn o" data-x>Cancel</button><button class="btn" id="pmOk">Use this position</button></div>`, d => {
     const bind = () => $('#pm').onclick = (e) => { const r = $('#pm').getBoundingClientRect(); x = +((e.clientX - r.left) / r.width * 100).toFixed(1); y = +((e.clientY - r.top) / r.height * 100).toFixed(1); $('#mpw').innerHTML = map(x, y); bind(); };
     bind(); $('#pmOk').onclick = () => { f.x = x; f.y = y; closeModal(); toast('Pin placed; remember to save facilities'); };
+  });
+}
+
+// ------------------------------------------------------------ butlers
+const initials = (n) => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const face = (b, cls = 'face') => b.photo ? `<img class="${cls}" src="${esc(b.photo)}" alt="">` : `<span class="${cls}">${esc(initials(b.name))}</span>`;
+const cardUrl = (b) => location.origin + '/?h=' + b.code;
+function butlerCard(b) {
+  const first = esc(String(b.name).trim().split(/\s+/)[0]);
+  return `<div class="bcard"><div class="bc-top">${RAY}<span>Madi</span></div>${face(b, 'bc-face')}<p class="bc-k">Your Hiyani</p><h2>${esc(b.name)}</h2>
+   <div class="bc-qr">${window.madiQR ? madiQR.svg(cardUrl(b)) : ''}</div><p class="bc-s">Scan with your phone camera to open Madi, your island guide.<br>Your messages will go straight to ${first}.</p></div>`;
+}
+function printCards(list) {
+  $('#print').innerHTML = list.map(butlerCard).join('');
+  const imgs = $$('#print img').filter(i => !i.complete);
+  if (!imgs.length) return window.print();
+  let left = imgs.length; const done = () => { if (--left === 0) window.print(); };
+  imgs.forEach(i => { i.onload = i.onerror = done; });
+}
+async function vButlers() {
+  const [{ butlers }, D] = await Promise.all([api('GET', '/api/admin/butlers'), api('GET', '/api/admin/directory')]);
+  const ed = P().directory, days = D.hiyani.link_days || 14, active = butlers.filter(b => b.active);
+  $('#main').innerHTML = `
+  <div class="head"><div><h1>Hiyani butlers</h1><p class="muted">Each butler has a personal QR card. When the guest scans it at the welcome, Madi sends their messages straight to that butler for the next ${days} days. Guests who haven’t scanned a card reach the <a href="#directory">Hiyani desk</a>.</p></div>
+   <div class="btns">${active.length ? '<button class="btn o" id="prAll">Print all cards</button>' : ''}${ed ? '<button class="btn c" id="addB">+ Add butler</button>' : ''}</div></div>
+  <section class="panel">${butlers.length ? `<div class="rows">${butlers.map(b => `<div class="row">${face(b)}<span class="t"><b>${esc(b.name)}</b><span>+${esc(b.wa)} · ${b.linked30} guest${b.linked30 === 1 ? '' : 's'} linked in the last 30 days</span></span>${b.active ? '<span class="pill p-published">Active</span>' : '<span class="pill p-off">Off duty</span>'}${b.active ? `<button class="btn o s" data-card="${b.id}">QR card</button>` : ''}${ed ? `<button class="btn o s" data-be="${b.id}">Edit</button>` : ''}</div>`).join('')}</div>`
+   : '<p class="empty">No butlers yet. Add each butler with their work WhatsApp number, then print their QR card.</p>'}</section>
+  <section class="panel" style="margin-top:16px"><h3>How it works</h3><ol class="steps">
+   <li>Add each butler with a resort work WhatsApp number, not a personal one, and print their card.</li>
+   <li>At the villa welcome, the butler asks the guest to scan the card with their phone camera. Madi opens and shows, for example, “Ahmed is your Hiyani”.</li>
+   <li>Every “Contact my Hiyani” message from that phone now goes to that butler on WhatsApp, until the link ends after ${days} days or the guest scans another butler’s card.</li>
+   <li>When a butler is off for several days, set them to <b>Off duty</b>: their guests reach the Hiyani desk instead. If a card is lost, give the butler a new card; the old one stops working.</li></ol></section>`;
+  $$('[data-card]').forEach(x => x.onclick = () => {
+    const b = butlers.find(y => y.id === +x.dataset.card);
+    modal(`<h2>${esc(b.name)}’s card</h2><div class="cardprev">${butlerCard(b)}</div><p class="hint">Link: <code>${esc(cardUrl(b))}</code></p>
+     <div class="btns"><button class="btn o" data-x>Close</button><button class="btn o" id="cpL">Copy link</button><button class="btn" id="prOne">Print card</button></div>`, () => {
+      $('#prOne').onclick = () => { closeModal(); printCards([b]); };
+      $('#cpL').onclick = () => navigator.clipboard.writeText(cardUrl(b)).then(() => toast('Link copied'), () => toast('Copy is not available here', true));
+    });
+  });
+  if ($('#prAll')) $('#prAll').onclick = () => printCards(active);
+  if (!ed) return;
+  $('#addB').onclick = () => butlerForm(null);
+  $$('[data-be]').forEach(x => x.onclick = () => butlerForm(butlers.find(y => y.id === +x.dataset.be)));
+}
+function butlerForm(b) {
+  const isNew = !b; b = b ? { ...b } : { name: '', wa: '960', photo: '', active: 1 };
+  modal(`<h2>${isNew ? 'Add butler' : 'Edit ' + esc(b.name)}</h2>
+   <div class="bf"><div id="bph">${face(b, 'face lg')}</div><label class="btn o s" style="cursor:pointer">Choose photo<input type="file" accept="image/*" id="bfile" hidden></label>${b.photo ? '<button class="btn d s" id="bnp">Remove photo</button>' : ''}</div>
+   <label class="f" for="bn">Name shown to guests</label><input class="in" id="bn" value="${esc(b.name)}" placeholder="For example Ahmed">
+   <label class="f" for="bw">Work WhatsApp number <small>country code first, digits only</small></label><input class="in" id="bw" inputmode="tel" value="${esc(b.wa)}">
+   <label class="chk"><input type="checkbox" id="ba" ${b.active ? 'checked' : ''}> On duty <small class="muted">(untick while away: their guests reach the Hiyani desk)</small></label>
+   <div class="btns">${isNew ? '' : '<button class="btn d" id="bdel" style="margin-right:auto">Remove</button><button class="btn o" id="bcode">New card</button>'}<button class="btn o" data-x>Cancel</button><button class="btn" id="bsave">${isNew ? 'Add butler' : 'Save'}</button></div>`, () => {
+    const drawPh = () => { $('#bph').innerHTML = face({ ...b, name: $('#bn').value || b.name }, 'face lg'); };
+    $('#bfile').onchange = run(async () => { const f = $('#bfile').files[0]; if (!f) return; b.photo = (await upload(f)).url; drawPh(); });
+    if ($('#bnp')) $('#bnp').onclick = () => { b.photo = ''; drawPh(); };
+    $('#bsave').onclick = run(async () => {
+      await api(isNew ? 'POST' : 'PUT', '/api/admin/butlers' + (isNew ? '' : '/' + b.id), { name: $('#bn').value, wa: $('#bw').value, photo: b.photo, active: $('#ba').checked });
+      closeModal(); toast(isNew ? 'Butler added. Print their card next.' : 'Saved'); vButlers();
+    });
+    if (isNew) return;
+    $('#bcode').onclick = run(async () => {
+      if (!await confirmBox('Give ' + b.name + ' a new card?', 'The current card stops working straight away. Guests already linked through it will reach the Hiyani desk until they scan the new card.', 'Make new card', true)) return;
+      await api('POST', '/api/admin/butlers/' + b.id + '/newcode'); toast('New card ready to print'); vButlers();
+    });
+    $('#bdel').onclick = run(async () => {
+      if (!await confirmBox('Remove ' + b.name + '?', 'Their card stops working and their guests will reach the Hiyani desk. Use Off duty instead if they are only away for a while.', 'Remove butler', true)) return;
+      await api('DELETE', '/api/admin/butlers/' + b.id); toast('Butler removed'); vButlers();
+    });
   });
 }
 
@@ -533,6 +603,7 @@ async function vAnalytics() {
   <div class="grid g3">
    <section class="panel"><div class="ph"><h2>Most used areas</h2></div>${hbars(A.pages.map(x => [PAGE_NAMES[x.page] || x.page, x.n, pct(x.n, t.pages) + '%']))}</section>
    <section class="panel"><div class="ph"><h2>After opening “Contact my Hiyani”</h2></div>${hiyaniTotal ? hbars([['Messaged on WhatsApp', t.wa, pct(t.wa, hiyaniTotal) + '%'], ['Copied the message', t.copy, pct(t.copy, hiyaniTotal) + '%'], ['Called or closed', Math.max(0, hiyaniTotal - t.wa - t.copy), pct(Math.max(0, hiyaniTotal - t.wa - t.copy), hiyaniTotal) + '%']], 'c') : '<p class="empty">No Hiyani requests yet.</p>'}
+   ${t.wa ? `<p class="hint">${pct(t.wa_butler, t.wa)}% of WhatsApp messages went straight to the guest’s own butler; the rest went to the Hiyani desk. ${t.linked.toLocaleString()} guest${t.linked === 1 ? '' : 's'} scanned a butler’s card in this period.</p>` : ''}
     <p class="hint" style="margin-top:10px">${t.listsend} guests sent their whole My list to their Hiyani.</p></section>
    <section class="panel"><div class="ph"><h2>Guests’ phones</h2></div>${hbars(langs.slice(0, 8).map(l => [langName(l.lang), l.n, pct(l.n, t.visitors) + '%']))}<div style="margin-top:14px">${hbars(A.devices.map(d => [d.dev[0].toUpperCase() + d.dev.slice(1), d.n, pct(d.n, t.visitors) + '%']), 't')}</div></section>
   </div>`}`;

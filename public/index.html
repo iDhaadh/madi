@@ -192,7 +192,12 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:90%;overflow:auto}
 @media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:24px}}
 .sheet .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.sheet .hd svg.av{width:52px;height:52px;flex:none}
+.sheet .hd svg.av,.bface{width:52px;height:52px;flex:none}
+.bface{border-radius:50%;object-fit:cover;background:#37c2bb;color:#fff;display:inline-grid;place-items:center;font-weight:600;font-size:19px}
+.hy .bface{width:54px;height:54px}
+.welcome{text-align:center;padding-top:6px}.welcome .bface{width:96px;height:96px;font-size:32px;margin:0 auto 12px;display:grid}
+.welcome h2{margin-bottom:6px}.welcome p{color:var(--mute);margin:0 0 16px}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .sheet .hd div{flex:1}
 .sheet .hd small{color:var(--mute);font-size:14px}
 .msg{background:var(--sea2);border-radius:14px;padding:12px 14px;font-size:15px;white-space:pre-wrap;margin:10px 0 14px}
@@ -274,6 +279,11 @@ const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1
 const ico=(k)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 let saved=[];try{saved=JSON.parse(localStorage.getItem('madi.saved')||'[]')}catch(e){}
 let villa='';try{villa=localStorage.getItem('madi.villa')||''}catch(e){}
+/* The guest's own butler, linked by scanning the QR card they hand over at the welcome. */
+let butler=null;try{butler=JSON.parse(localStorage.getItem('madi.butler')||'null')}catch(e){}
+const saveButler=()=>{try{butler?localStorage.setItem('madi.butler',JSON.stringify(butler)):localStorage.removeItem('madi.butler')}catch(e){}};
+const first=n=>String(n||'').trim().split(/\s+/)[0];
+const face=()=>butler?(butler.photo?`<img class="bface" src="${esc(butler.photo)}" alt="">`:`<span class="bface" aria-hidden="true">${esc(String(butler.name).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`):AV;
 const persist=()=>{try{localStorage.setItem('madi.saved',JSON.stringify(saved));localStorage.setItem('madi.villa',villa)}catch(e){}};
 let woDay=new Date().getDay(),woFilt='all';
 let toastT;
@@ -287,7 +297,7 @@ function card(x){
 function topBar(back){
  return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home">${RAY}<span>Madi</span>${back?'':'<small>Madifushi</small>'}</a><a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
 }
-const hiyBand=()=>`<div class="hy">${AV}<div><b>Reservations through your Hiyani</b><p>Madi is your guide to the island. To book anything you see here, your personal Hiyani (butler) arranges it for you.</p></div><button class="btn w" data-hiyani="">${ico('chat')}Contact my Hiyani</button></div>`;
+const hiyBand=()=>`<div class="hy">${face()}<div><b>${butler?'Reservations through '+esc(first(butler.name))+', your Hiyani':'Reservations through your Hiyani'}</b><p>Madi is your guide to the island. To book anything you see here, your personal Hiyani (butler) arranges it for you.</p></div><button class="btn w" data-hiyani="">${ico('chat')}Contact my Hiyani</button></div>`;
 const proto='';
 
 /* ---------- views ---------- */
@@ -417,16 +427,18 @@ function openHiyani(id){
  if(id==='__list') what=saved.map(s=>'• '+byId[s].n).join('\n');
  else if(id&&byId[id]) what='• '+byId[id].n;
  const draw=()=>{
-  const msg=`Hello, this is ${villa?'villa '+villa:'a guest'}.`+(what?` I would like to reserve:\n${what}\nPlease let me know the available times.`:' Could you help me with a reservation?');
-  $('#sheet').innerHTML=`<div class="hd">${AV}<div><h2 id="shTitle">Contact my Hiyani</h2><small>Your personal butler arranges every reservation · ${esc(HIYANI.hours||'')}</small></div></div>
-  <label class="fl" for="villa">Villa number (optional, so your message reaches your own Hiyani)</label>
+  const wa=butler?butler.wa:HIYANI.wa;
+  const msg=`Hello${butler?' '+first(butler.name):''}, this is ${villa?'villa '+villa:'a guest'}.`+(what?` I would like to reserve:\n${what}\nPlease let me know the available times.`:' Could you help me with a reservation?');
+  $('#sheet').innerHTML=`<div class="hd">${face()}<div><h2 id="shTitle">${butler?'Contact '+esc(first(butler.name)):'Contact my Hiyani'}</h2><small>${butler?esc(butler.name)+', your personal butler, arranges every reservation':'Your personal butler arranges every reservation · '+esc(HIYANI.hours||'')}</small></div></div>
+  <label class="fl" for="villa">Villa number (optional${butler?'':', so your message reaches your own Hiyani'})</label>
   <input class="in" id="villa" inputmode="numeric" value="${esc(villa)}" placeholder="For example 214">
   <div class="msg" id="msg">${esc(msg)}</div>
-  <a class="btn" data-wa="" href="https://wa.me/${HIYANI.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ico('chat')}Message on WhatsApp</a>
+  ${wa?`<a class="btn" data-wa="${butler?'butler':'desk'}" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ico('chat')}Message ${butler?esc(first(butler.name))+' ':''}on WhatsApp</a>`:''}
   <button class="btn o" data-copy="">${ico('copy')}Copy message</button>
-  ${HIYANI.ext?`<div class="ev" style="margin-top:10px">${ico('phone').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8"')}<span><b>From your villa phone</b><span>Dial ${esc(HIYANI.ext)} for your Hiyani</span></span></div>`:''}
+  ${HIYANI.ext?`<div class="ev" style="margin-top:10px">${ico('phone').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8"')}<span><b>From your villa phone</b><span>Dial ${esc(HIYANI.ext)} for ${butler?'the Hiyani desk':'your Hiyani'}</span></span></div>`:''}
   <button class="btn o" data-close="" style="margin-top:12px">Close</button>
-  <p class="fine">No booking or payment is made in Madi. Your Hiyani confirms availability and details with you directly.</p>`;
+  <p class="fine">No booking or payment is made in Madi. Your Hiyani confirms availability and details with you directly.</p>
+  <p class="fine">${butler?`Not ${esc(first(butler.name))}? <button class="lnk" data-unlink="">Message the Hiyani desk instead</button>`:'Has your butler given you a Madi card? Scan it with your phone camera to message them directly.'}</p>`;
   const v=$('#villa');v.addEventListener('input',()=>{villa=v.value.replace(/[^\w-]/g,'').slice(0,8);persist();const pos=v.selectionStart;draw();const nv=$('#villa');nv.focus();try{nv.setSelectionRange(pos,pos)}catch(e){}});
   $('#sheet').dataset.msg=msg;
  };
@@ -452,7 +464,9 @@ let lastHash='';
 window.addEventListener('hashchange',()=>{const h=location.hash;render();trackPage();if(!h.startsWith('#map-')||!lastHash.startsWith('#map'))window.scrollTo(0,0);lastHash=h});
 
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-wa]'))track('wa',{slug:$('#sheet').dataset.slug});
+ const w=e.target.closest('[data-wa]');if(w)track('wa',{slug:$('#sheet').dataset.slug,ref:w.dataset.wa});
+ if(e.target.closest('[data-unlink]')){butler=null;saveButler();toast('Messages will now go to the Hiyani desk');closeSheet();render();return}
+ if(e.target.closest('[data-welcome-msg]')){openHiyani('');return}
  const t=e.target.closest('[data-save],[data-hiyani],[data-car],[data-day],[data-f],[data-pin],[data-close],[data-copy]');
  if(!t)return;
  if(t.dataset.save!==undefined){e.preventDefault();e.stopPropagation();const id=t.dataset.save;const i=saved.indexOf(id);if(i>-1){saved.splice(i,1);toast('Removed from my list');track('unsave',{slug:id})}else{saved.push(id);toast('Saved to my list');track('save',{slug:id})}persist();const y=scrollY;render();scrollTo(0,y)}
@@ -481,7 +495,34 @@ function apply(c){
  if(!c){try{c=JSON.parse(localStorage.getItem('madi.cache')||'null')}catch(e){}}
  if(!c){$('#app').innerHTML='<p class="g" style="padding-top:60px">Madi could not load. Please check your Wi-Fi connection and try again, or contact your Hiyani.</p>';return}
  apply(c);render();trackPage();lastHash=location.hash;
+ linkButler();
 })();
+/* ?h=<card code> comes from a butler's QR card. The link lasts HIYANI.link_days, is replaced by scanning another card,
+   and is dropped if the card is replaced or the butler is set off duty (the guest then reaches the desk). */
+async function linkButler(){
+ const u=new URL(location.href),code=(u.searchParams.get('h')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(u.searchParams.has('h')){u.searchParams.delete('h');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+ const look=async(c)=>{try{const r=await fetch('/api/public/hiyani/'+encodeURIComponent(c),{cache:'no-store'});if(r.ok)return await r.json();return r.status===404?false:null}catch(e){return null}};
+ if(code){
+  try{sessionStorage.setItem('madi.src','butler-card')}catch(e){}T.src=T.src||'butler-card';
+  const b=await look(code);
+  if(b){butler={...b,at:Date.now()};saveButler();track('link',{slug:b.code});render();welcome()}
+  else if(b===false)toast('This butler card is no longer active. Please ask your Hiyani for a new one.');
+  return;
+ }
+ if(!butler)return;
+ if(Date.now()-(+butler.at||0)>(+HIYANI.link_days||14)*864e5){butler=null;saveButler();render();return}
+ const b=await look(butler.code);
+ if(b===false){butler=null;saveButler();render()}
+ else if(b&&(b.name!==butler.name||b.photo!==butler.photo||b.wa!==butler.wa)){butler={...b,at:butler.at};saveButler();render()}
+}
+function welcome(){
+ const n=esc(first(butler.name));
+ $('#sheet').dataset.slug='';
+ $('#sheet').innerHTML=`<div class="welcome">${face()}<h2 id="shTitle">${esc(butler.name)} is your Hiyani</h2><p>Whenever you would like to reserve something you see in Madi, tap <b>Contact my Hiyani</b> and your message goes straight to ${n} on WhatsApp.</p>
+  <button class="btn" data-close="">Start exploring</button><button class="btn o" data-welcome-msg="" style="margin-top:10px">${ico('chat')}Message ${n} now</button></div>`;
+ $('#scrim').classList.add('on');setTimeout(()=>$('#sheet .btn')?.focus(),30);
+}
 }
 </script>
 </body>
