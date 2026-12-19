@@ -424,11 +424,12 @@ function openHiyani(id){
  if(id&&byId[id])track('hiyani',{slug:id});else if(id==='__list'){track('listsend');saved.forEach(s=>track('hiyani',{slug:s}))}else track('hiyani');
  $('#sheet').dataset.slug=id&&byId[id]?id:'';
  let what;
- if(id==='__list') what=saved.map(s=>'• '+byId[s].n).join('\n');
- else if(id&&byId[id]) what='• '+byId[id].n;
+ if(id==='__list') what=saved.map(s=>byId[s].n);
+ else if(id&&byId[id]) what=[byId[id].n];
  const draw=()=>{
   const wa=butler?butler.wa:HIYANI.wa;
-  const msg=`Hello${butler?' '+first(butler.name):''}, this is ${villa?'villa '+villa:'a guest'}.`+(what?` I would like to reserve:\n${what}\nPlease let me know the available times.`:' Could you help me with a reservation?');
+  const ask=!what||!what.length?'Could you kindly assist with a reservation?':what.length===1?`Could you kindly arrange a reservation for ${/^(the|a|an) /i.test(what[0])?what[0]:'the '+what[0]}? Please share the times available.`:`Could you kindly arrange reservations for the following?\n${what.map(n=>'• '+n).join('\n')}\n\nPlease share the times available.`;
+  const msg=`Dear ${butler?first(butler.name):'Hiyani'},\n\n${villa?`Greetings from Villa ${villa}. `:''}${ask}\n\nThank you.`;
   $('#sheet').innerHTML=`<div class="hd">${face()}<div><h2 id="shTitle">${butler?'Contact '+esc(first(butler.name)):'Contact my Hiyani'}</h2><small>${butler?esc(butler.name)+', your personal butler, arranges every reservation':'Your personal butler arranges every reservation · '+esc(HIYANI.hours||'')}</small></div></div>
   <label class="fl" for="villa">Villa number (optional${butler?'':', so your message reaches your own Hiyani'})</label>
   <input class="in" id="villa" inputmode="numeric" value="${esc(villa)}" placeholder="For example 214">
