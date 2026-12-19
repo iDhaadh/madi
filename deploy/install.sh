@@ -21,6 +21,12 @@ apt-get install -y -qq ca-certificates curl gnupg git sqlite3 >/dev/null
 say "2/6 Node.js (22.13 or newer is required)"
 node_ok() { command -v node >/dev/null && node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)'; }
 if ! node_ok; then
+  # Ubuntu's own Node.js 18 packages conflict with NodeSource's; remove them first.
+  if dpkg -s nodejs 2>/dev/null | grep -q 'dfsg'; then
+    echo "Removing Ubuntu's Node.js $(node --version 2>/dev/null) packages (too old for Madi)"
+    apt-get remove -y -qq nodejs npm libnode-dev 'libnode1*' >/dev/null || true
+    apt-get autoremove -y -qq >/dev/null || true
+  fi
   # Official NodeSource repository for Node.js 24 LTS
   curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/nodesource_setup.sh
   bash /tmp/nodesource_setup.sh >/dev/null
@@ -45,7 +51,7 @@ chown -R root:root "$APP"
 echo "Code at $(git -C "$APP" log -1 --format='%h %s')"
 
 say "5/6 Background service and nightly backups"
-sed -e "s#/usr/bin/node#$(command -v node)#" -e "s#^Environment=PORT=.*#Environment=PORT=$PORT#" "$APP/deploy/madi.service" > /etc/systemd/system/madi.service
+sed -e "s#/usr/bin/node#$(command -v node)#" -e "s#^Environment=PORT=.*#Environment=PORT=$PORT#" -e "s#^Environment=HOST=.*#Environment=HOST=${MADI_HOST:-127.0.0.1}#" "$APP/deploy/madi.service" > /etc/systemd/system/madi.service
 install -m 755 "$APP/deploy/backup.sh" /usr/local/bin/madi-backup
 install -m 755 "$APP/deploy/install.sh" /usr/local/bin/madi-update
 echo "20 2 * * * madi /usr/local/bin/madi-backup" > /etc/cron.d/madi-backup
