@@ -85,13 +85,14 @@ const loginTries = new Map(); // ip -> [count, firstAt]
 // ops: Front Office / duty managers, directory, essentials, notices (publish immediately).
 // viewer: management, read-only dashboard and stats.
 const ROLES = ['admin', 'approver', 'editor', 'ops', 'viewer'];
+// No user means no permission (need() then answers 401), never a crash.
 const can = {
-  editSection: (u, s) => u.role === 'admin' || u.role === 'approver' || (u.role === 'editor' && u.sections.includes(s)),
-  publish: (u) => u.role === 'admin' || u.role === 'approver',
-  directory: (u) => ['admin', 'approver', 'ops'].includes(u.role),
-  notices: (u) => ['admin', 'approver', 'ops'].includes(u.role),
-  users: (u) => u.role === 'admin',
-  settings: (u) => u.role === 'admin' || u.role === 'approver',
+  editSection: (u, s) => !!u && (u.role === 'admin' || u.role === 'approver' || (u.role === 'editor' && u.sections.includes(s))),
+  publish: (u) => !!u && (u.role === 'admin' || u.role === 'approver'),
+  directory: (u) => !!u && ['admin', 'approver', 'ops'].includes(u.role),
+  notices: (u) => !!u && ['admin', 'approver', 'ops'].includes(u.role),
+  users: (u) => !!u && u.role === 'admin',
+  settings: (u) => !!u && (u.role === 'admin' || u.role === 'approver'),
 };
 
 // ---------------------------------------------------------------- content helpers
