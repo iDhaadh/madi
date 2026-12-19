@@ -9,6 +9,11 @@ APP=/opt/madi
 DATA=/var/lib/madi
 BACKUPS=/var/backups/madi
 PORT="${MADI_PORT:-3000}"
+# Keep the listening address chosen at the last install unless MADI_HOST is given.
+if [ -z "${MADI_HOST:-}" ] && [ -f /etc/systemd/system/madi.service ]; then
+  MADI_HOST=$(sed -n 's/^Environment=HOST=//p' /etc/systemd/system/madi.service)
+fi
+MADI_HOST="${MADI_HOST:-127.0.0.1}"
 
 [ "$(id -u)" -eq 0 ] || { echo "Please run with sudo: sudo bash install.sh"; exit 1; }
 say() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
@@ -51,7 +56,7 @@ chown -R root:root "$APP"
 echo "Code at $(git -C "$APP" log -1 --format='%h %s')"
 
 say "5/6 Background service and nightly backups"
-sed -e "s#/usr/bin/node#$(command -v node)#" -e "s#^Environment=PORT=.*#Environment=PORT=$PORT#" -e "s#^Environment=HOST=.*#Environment=HOST=${MADI_HOST:-127.0.0.1}#" "$APP/deploy/madi.service" > /etc/systemd/system/madi.service
+sed -e "s#/usr/bin/node#$(command -v node)#" -e "s#^Environment=PORT=.*#Environment=PORT=$PORT#" -e "s#^Environment=HOST=.*#Environment=HOST=$MADI_HOST#" "$APP/deploy/madi.service" > /etc/systemd/system/madi.service
 install -m 755 "$APP/deploy/backup.sh" /usr/local/bin/madi-backup
 install -m 755 "$APP/deploy/install.sh" /usr/local/bin/madi-update
 echo "20 2 * * * madi /usr/local/bin/madi-backup" > /etc/cron.d/madi-backup
@@ -59,8 +64,8 @@ systemctl daemon-reload
 systemctl enable -q madi
 systemctl restart madi
 sleep 2
-systemctl is-active --quiet madi && echo "Madi is running on 127.0.0.1:$PORT" || { journalctl -u madi -n 30 --no-pager; exit 1; }
-curl -fsS "http://127.0.0.1:$PORT/api/public/content" >/dev/null && echo "Guest content API answers."
+systemctl is-active --quiet madi && echo "Madi is running on $MADI_HOST:$PORT" || { journalctl -u madi -n 30 --no-pager; exit 1; }
+curl -fsS "http://$MADI_HOST:$PORT/api/public/content" >/dev/null && echo "Guest content API answers."
 
 say "6/6 First administrator"
 USERS=$(sqlite3 "$DATA/madi.db" "SELECT COUNT(*) FROM users;" 2>/dev/null || echo 0)
@@ -79,5 +84,5 @@ else
 fi
 
 echo
-echo "Done. Point the Cloudflare tunnel at http://localhost:$PORT"
+echo "Done. Point the Cloudflare tunnel at http://$MADI_HOST:$PORT"
 echo "Update later with:  sudo madi-update"
