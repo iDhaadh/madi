@@ -1,0 +1,35 @@
+[Unit]
+Description=Madi guest portal and content system
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=madi
+Group=madi
+WorkingDirectory=/opt/madi
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=MADI_DATA=/var/lib/madi
+Environment=MADI_UPLOADS=/var/lib/madi/uploads
+Environment=MADI_TZ=Indian/Maldives
+Environment=MADI_SECURE_COOKIE=1
+Environment=MADI_TRUST_PROXY=1
+ExecStart=/usr/bin/node /opt/madi/server.js
+Restart=always
+RestartSec=3
+
+# Hardening: the app can only write to its data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/madi
+
+[Install]
+WantedBy=multi-user.target

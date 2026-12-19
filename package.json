@@ -1,0 +1,12 @@
+{
+  "name": "madi-guest-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Madi: Madifushi guest information portal and content system",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "create-admin": "node server.js --create-admin"
+  }
+}

@@ -1,0 +1,1233 @@
+{
+ "HIYANI": {
+  "wa": "9607000000",
+  "ext": "2000",
+  "hours": "24 hours"
+ },
+ "SECTIONS": [
+  {
+   "id": "dining",
+   "n": "Dining & Beverage",
+   "k": "dine",
+   "intro": "From sunrise breakfasts to private dinners on the sand, every meal is part of the island story."
+  },
+  {
+   "id": "water",
+   "n": "Water Sports & Diving",
+   "k": "dive",
+   "intro": "A house reef at the doorstep and dive sites across the atoll, for first-timers and seasoned divers alike."
+  },
+  {
+   "id": "excursions",
+   "n": "Excursions & Island Adventures",
+   "k": "boat",
+   "intro": "Set out by dhoni or speedboat to fish, cruise with dolphins, picnic on a sandbank or visit a local island."
+  },
+  {
+   "id": "recreation",
+   "n": "Recreation & Entertainment",
+   "k": "music",
+   "intro": "Games by day, music by night: live bands, DJs, Silent DJ, karaoke and cinema under the stars."
+  },
+  {
+   "id": "spa",
+   "n": "Spa, Wellness & Fitness",
+   "k": "spa",
+   "intro": "Treatments rooted in island traditions, wellness programmes and a fully equipped gym."
+  },
+  {
+   "id": "celebrations",
+   "n": "Weddings, Romance & Celebrations",
+   "k": "heart",
+   "intro": "Proposals, weddings, vow renewals, anniversaries and birthdays, each one designed around you."
+  },
+  {
+   "id": "kids",
+   "n": "Kids & Family",
+   "k": "kite",
+   "intro": "Kokko Learning Studio and family activities that turn holidays into discoveries."
+  },
+  {
+   "id": "culture",
+   "n": "Maldivian Culture & Heritage",
+   "k": "drum",
+   "intro": "Rhythm, recipes and crafts shared by the Maldivians who call this island home."
+  },
+  {
+   "id": "signature",
+   "n": "Signature Experiences",
+   "k": "star",
+   "intro": "Moments created only at Madifushi, curated for guests who want something truly their own."
+  },
+  {
+   "id": "whatson",
+   "n": "What's On",
+   "k": "cal",
+   "intro": "",
+   "link": "whatson"
+  },
+  {
+   "id": "directory",
+   "n": "Resort Directory",
+   "k": "map",
+   "intro": "",
+   "link": "map"
+  }
+ ],
+ "X": [
+  {
+   "id": "main-restaurant",
+   "s": "dining",
+   "n": "The Main Restaurant",
+   "k": "dine",
+   "p": "Included in meal plans",
+   "tm": "Breakfast 07:00–10:30 · Lunch 12:30–15:00 · Dinner 19:00–22:00",
+   "loc": "Beachfront, near the main jetty",
+   "d": "Buffet and live cooking stations with Asian, Mediterranean and Maldivian dishes, and themed dinners through the week.",
+   "inc": [
+    "Breakfast, lunch and dinner by meal plan",
+    "Theme nights on Tuesday and Friday",
+    "Children’s corner"
+   ],
+   "tc": "Smart casual dress code at dinner. Please tell your Hiyani about allergies in advance.",
+   "pair": [
+    "wine-tasting",
+    "cooking-class"
+   ]
+  },
+  {
+   "id": "teppanyaki",
+   "s": "dining",
+   "n": "Teppanyaki Grill",
+   "k": "dine",
+   "p": "USD 85 per person",
+   "tm": "19:00 and 20:45 seatings, Tuesday to Sunday",
+   "loc": "Over-water deck",
+   "d": "Chefs cook at your table on the iron griddle: reef fish, lobster, wagyu and seasonal vegetables, with plenty of theatre.",
+   "inc": [
+    "Six-course set menu",
+    "Welcome drink"
+   ],
+   "tc": "Ten seats per seating. 50% supplement for guests on All-Inclusive. Cancel by 15:00 on the day to avoid a charge.",
+   "pair": [
+    "sunset-bar",
+    "sandbank-dinner"
+   ],
+   "promo": "All-Inclusive guests: one visit included on stays of 7 nights or more"
+  },
+  {
+   "id": "sunset-bar",
+   "s": "dining",
+   "n": "Sunset Bar",
+   "k": "cocktail",
+   "p": "À la carte",
+   "tm": "10:00–00:00 daily · Sunset happy hour 17:30–18:30",
+   "loc": "West beach",
+   "d": "The island’s favourite place to watch the sun go down, with signature cocktails, light bites and a DJ on weekends.",
+   "inc": [
+    "Happy hour: two for one on signature cocktails"
+   ],
+   "tc": "Guests under 18 must be with an adult after 21:00.",
+   "pair": [
+    "wine-tasting",
+    "silent-dj"
+   ]
+  },
+  {
+   "id": "sandbank-dinner",
+   "s": "dining",
+   "n": "Sandbank Dinner",
+   "k": "sandbank",
+   "sig": 1,
+   "p": "USD 450 per couple",
+   "tm": "Daily on request, 18:30–21:30, weather permitting",
+   "loc": "Private sandbank, 15 minutes by boat",
+   "d": "A table for two on a ribbon of sand in the open lagoon, lit by lanterns, with a private chef and waiter.",
+   "inc": [
+    "Return boat transfer",
+    "Five-course menu",
+    "Bottle of sparkling wine",
+    "Private chef and waiter"
+   ],
+   "tc": "Book at least 24 hours ahead. Moved to the beach in poor weather. 100% charge if cancelled within 12 hours.",
+   "pair": [
+    "proposal",
+    "sunset-cruise"
+   ],
+   "alsoSig": 1
+  },
+  {
+   "id": "wine-tasting",
+   "s": "dining",
+   "n": "Wine & Cheese Tasting",
+   "k": "wine",
+   "p": "USD 65 per person",
+   "tm": "Wednesday 18:00, 75 minutes",
+   "loc": "Wine cellar",
+   "d": "Six wines from the resort cellar, matched with cheeses and charcuterie, led by our sommelier.",
+   "inc": [
+    "Six wines",
+    "Cheese and charcuterie board"
+   ],
+   "tc": "Guests 21 and over. Minimum four guests.",
+   "pair": [
+    "teppanyaki"
+   ]
+  },
+  {
+   "id": "cooking-class",
+   "s": "dining",
+   "n": "Culinary Masterclass",
+   "k": "chef",
+   "p": "USD 75 per person",
+   "tm": "Thursday 11:00, 2 hours",
+   "loc": "Show kitchen",
+   "d": "Cook three dishes alongside our chefs, then sit down to enjoy them with a glass of wine.",
+   "inc": [
+    "Recipes to take home",
+    "Lunch with a glass of wine",
+    "Apron"
+   ],
+   "tc": "Maximum eight guests. Children 10+ with an adult.",
+   "pair": [
+    "maldivian-cooking"
+   ]
+  },
+  {
+   "id": "discover-scuba",
+   "s": "water",
+   "n": "Discover Scuba Diving",
+   "k": "dive",
+   "p": "USD 165 per person",
+   "tm": "Daily 09:00 and 14:00, 3 hours",
+   "loc": "Dive centre",
+   "d": "Your first breaths underwater: a pool session with an instructor, then a shallow dive on the house reef.",
+   "inc": [
+    "All equipment",
+    "Pool session",
+    "One reef dive with instructor"
+   ],
+   "tc": "Ages 10+. A medical form is required. No flying within 24 hours of diving.",
+   "pair": [
+    "house-reef-snorkel",
+    "spa-ritual"
+   ]
+  },
+  {
+   "id": "guided-dive",
+   "s": "water",
+   "n": "Guided Boat Dives",
+   "k": "dive",
+   "p": "From USD 95 per dive",
+   "tm": "Daily 08:30 (two-tank) and 14:30 (single)",
+   "loc": "Dive centre",
+   "d": "Explore channels, thilas and manta points across the atoll with our dive guides.",
+   "inc": [
+    "Boat and guide",
+    "Tanks and weights",
+    "Drinking water and towels"
+   ],
+   "tc": "Certified divers only; bring your certification card. Equipment rental extra.",
+   "pair": [
+    "manta-safari"
+   ]
+  },
+  {
+   "id": "house-reef-snorkel",
+   "s": "water",
+   "n": "House Reef Snorkelling",
+   "k": "snorkel",
+   "p": "Complimentary",
+   "tm": "Guided: Monday, Wednesday and Saturday 10:00",
+   "loc": "Beach entry by the dive centre",
+   "d": "Turtles, reef sharks and clouds of reef fish, just a few fins from the beach. Join the guided tour to learn what you are seeing.",
+   "inc": [
+    "Mask, snorkel and fins",
+    "Guided tour on set days"
+   ],
+   "tc": "Swim only within marked areas. Reef-safe sunscreen please.",
+   "pair": [
+    "discover-scuba"
+   ]
+  },
+  {
+   "id": "water-sports",
+   "s": "water",
+   "n": "Water Sports Centre",
+   "k": "surf",
+   "p": "Kayak and paddleboard free · Jet ski USD 120 / 30 min",
+   "tm": "08:00–18:00 daily",
+   "loc": "East beach",
+   "d": "Kayaks, paddleboards and windsurfers to borrow, plus jet skis, parasailing and banana boat rides.",
+   "inc": [
+    "Non-motorised equipment complimentary"
+   ],
+   "tc": "Life jackets required. Motorised sports for ages 16+.",
+   "pair": [
+    "sunset-cruise"
+   ]
+  },
+  {
+   "id": "sunset-cruise",
+   "s": "excursions",
+   "n": "Sunset Dolphin Cruise",
+   "k": "boat",
+   "p": "USD 95 per adult · USD 50 per child",
+   "tm": "Daily 17:00, 90 minutes",
+   "loc": "Main jetty",
+   "d": "Glide across the atoll on a traditional dhoni as spinner dolphins play in the bow wave and the sky turns gold.",
+   "inc": [
+    "Soft drinks and snacks",
+    "Naturalist commentary"
+   ],
+   "tc": "Dolphin sightings are likely but not guaranteed. Minimum four guests.",
+   "pair": [
+    "sunset-bar",
+    "sandbank-dinner"
+   ]
+  },
+  {
+   "id": "fishing",
+   "s": "excursions",
+   "n": "Sunset Fishing",
+   "k": "fish",
+   "p": "USD 85 per person",
+   "tm": "Tuesday, Thursday and Saturday 17:30, 2.5 hours",
+   "loc": "Main jetty",
+   "d": "Try traditional Maldivian hand-line fishing at dusk; our chefs can cook your catch for dinner.",
+   "inc": [
+    "Hand lines and bait",
+    "Soft drinks",
+    "Cooking of your catch"
+   ],
+   "tc": "Ages 8+. Big-game fishing on request.",
+   "pair": [
+    "main-restaurant"
+   ]
+  },
+  {
+   "id": "manta-safari",
+   "s": "excursions",
+   "n": "Manta & Turtle Safari",
+   "k": "manta",
+   "p": "USD 140 per person",
+   "tm": "Monday and Friday 09:00, half day",
+   "loc": "Main jetty",
+   "d": "Snorkel with manta rays at a cleaning station and with turtles on a nearby reef, guided by our marine biologist.",
+   "inc": [
+    "Speedboat",
+    "Snorkel equipment",
+    "Marine biologist guide",
+    "Light refreshments"
+   ],
+   "tc": "Season dependent. Confident swimmers only.",
+   "pair": [
+    "guided-dive"
+   ]
+  },
+  {
+   "id": "local-island",
+   "s": "excursions",
+   "n": "Local Island Visit",
+   "k": "village",
+   "p": "USD 60 per person",
+   "tm": "Wednesday 15:00, 3 hours",
+   "loc": "Main jetty",
+   "d": "Walk through a neighbouring island’s village, school and mosque, meet residents and taste short eats at a local café.",
+   "inc": [
+    "Boat transfer",
+    "Local guide",
+    "Tea and short eats"
+   ],
+   "tc": "Shoulders and knees covered please. No alcohol on local islands.",
+   "pair": [
+    "bodu-beru"
+   ]
+  },
+  {
+   "id": "sandbank-picnic",
+   "s": "excursions",
+   "n": "Sandbank Picnic",
+   "k": "sandbank",
+   "p": "USD 180 per couple",
+   "tm": "Daily 10:00–13:00 on request",
+   "loc": "Main jetty",
+   "d": "Your own sandbank for the morning, with shade, a picnic hamper and the best snorkelling in the lagoon.",
+   "inc": [
+    "Boat transfer",
+    "Picnic hamper",
+    "Snorkel gear",
+    "Umbrella and towels"
+   ],
+   "tc": "Weather permitting. Book 24 hours ahead.",
+   "pair": [
+    "sandbank-dinner"
+   ]
+  },
+  {
+   "id": "silent-dj",
+   "s": "recreation",
+   "n": "Silent DJ Beach Party",
+   "k": "music",
+   "p": "Complimentary",
+   "tm": "Saturday 21:30",
+   "loc": "Sunset Bar beach",
+   "d": "Three DJs, three channels, one beach: put on the headphones and pick your vibe under the stars.",
+   "inc": [
+    "Wireless headphones"
+   ],
+   "tc": "Ages 12+ with an adult.",
+   "pair": [
+    "sunset-bar"
+   ]
+  },
+  {
+   "id": "live-band",
+   "s": "recreation",
+   "n": "Live Band Nights",
+   "k": "guitar",
+   "p": "Complimentary",
+   "tm": "Monday and Thursday 20:30",
+   "loc": "Main bar",
+   "d": "Our resident band plays acoustic favourites and dance classics.",
+   "inc": [],
+   "tc": "",
+   "pair": [
+    "sunset-bar"
+   ]
+  },
+  {
+   "id": "cinema",
+   "s": "recreation",
+   "n": "Cinema Under the Stars",
+   "k": "cinema",
+   "p": "Complimentary · Private screening USD 250",
+   "tm": "Sunday 20:00",
+   "loc": "Beach lawn",
+   "d": "Bean bags on the sand, popcorn and a film on the big screen. Private villa screenings on request.",
+   "inc": [
+    "Popcorn and soft drinks"
+   ],
+   "tc": "Film programme in What’s On.",
+   "pair": [
+    "kokko"
+   ]
+  },
+  {
+   "id": "karaoke",
+   "s": "recreation",
+   "n": "Karaoke Night",
+   "k": "mic",
+   "p": "Complimentary",
+   "tm": "Wednesday 21:00",
+   "loc": "Main bar",
+   "d": "Take the stage and sing your heart out, solo or with the whole family.",
+   "inc": [],
+   "tc": "",
+   "pair": [
+    "live-band"
+   ]
+  },
+  {
+   "id": "sports",
+   "s": "recreation",
+   "n": "Sports & Games",
+   "k": "ball",
+   "p": "Complimentary",
+   "tm": "Courts 07:00–21:00",
+   "loc": "Sports area",
+   "d": "Tennis, badminton, beach volleyball, football, table tennis and a games room with billiards.",
+   "inc": [
+    "Equipment loan"
+   ],
+   "tc": "Tennis coaching USD 60 per hour.",
+   "pair": [
+    "gym"
+   ]
+  },
+  {
+   "id": "spa-ritual",
+   "s": "spa",
+   "n": "Island Spa Ritual",
+   "k": "spa",
+   "p": "USD 190 per person, 90 minutes",
+   "tm": "Spa open 09:00–21:00",
+   "loc": "Spa, over-water pavilion",
+   "d": "A coconut and sea-salt scrub, a full-body massage with warm oils and a scalp treatment, finished with herbal tea.",
+   "inc": [
+    "Scrub, massage and scalp treatment",
+    "Herbal tea"
+   ],
+   "tc": "Arrive 15 minutes early. 50% charge if cancelled within 4 hours.",
+   "pair": [
+    "yoga"
+   ],
+   "promo": "20% off treatments before 12:00 this week"
+  },
+  {
+   "id": "couples",
+   "s": "spa",
+   "n": "Couples’ Sunset Massage",
+   "k": "spa",
+   "p": "USD 360 per couple, 75 minutes",
+   "tm": "Daily 17:00–19:00",
+   "loc": "Spa couples’ suite",
+   "d": "Side-by-side massages as the sun sets over the lagoon, with a flower bath to finish.",
+   "inc": [
+    "Massage for two",
+    "Flower bath",
+    "Sparkling wine"
+   ],
+   "tc": "Book 24 hours ahead.",
+   "pair": [
+    "sandbank-dinner",
+    "anniversary"
+   ]
+  },
+  {
+   "id": "yoga",
+   "s": "spa",
+   "n": "Sunrise Yoga",
+   "k": "yoga",
+   "p": "Complimentary group class · Private USD 80",
+   "tm": "Daily 07:00, 60 minutes",
+   "loc": "Yoga pavilion",
+   "d": "Gentle flow yoga as the island wakes up, for all levels.",
+   "inc": [
+    "Mats and props"
+   ],
+   "tc": "",
+   "pair": [
+    "spa-ritual"
+   ]
+  },
+  {
+   "id": "gym",
+   "s": "spa",
+   "n": "Fitness Centre",
+   "k": "gym",
+   "p": "Complimentary",
+   "tm": "24 hours with key card",
+   "loc": "Next to the spa",
+   "d": "Cardio, free weights and a functional training area with lagoon views. Personal training available.",
+   "inc": [],
+   "tc": "Ages 16+ unaccompanied.",
+   "pair": [
+    "sports"
+   ]
+  },
+  {
+   "id": "wedding",
+   "s": "celebrations",
+   "n": "Beach Weddings",
+   "k": "heart",
+   "p": "Packages from USD 2,500",
+   "tm": "On request",
+   "loc": "Beach, sandbank or jetty",
+   "d": "A ceremony on the sand with flowers, music and a celebrant, followed by dinner for two or for your whole party.",
+   "inc": [
+    "Celebrant and ceremony set-up",
+    "Bouquet and floral arch",
+    "Photographer",
+    "Wedding cake"
+   ],
+   "tc": "Symbolic ceremony. Plan at least 4 weeks ahead.",
+   "pair": [
+    "sandbank-dinner"
+   ]
+  },
+  {
+   "id": "proposal",
+   "s": "celebrations",
+   "n": "Marriage Proposal",
+   "k": "ring",
+   "sig": 1,
+   "p": "From USD 650",
+   "tm": "On request",
+   "loc": "Your choice: sandbank, beach or jetty",
+   "d": "We plan every detail in secret: the setting, flowers, music and a photographer hiding just out of sight.",
+   "inc": [
+    "Personal planner",
+    "Floral set-up",
+    "Photographer",
+    "Sparkling wine"
+   ],
+   "tc": "Contact your Hiyani quietly at least 48 hours ahead.",
+   "pair": [
+    "sandbank-dinner",
+    "couples"
+   ],
+   "alsoSig": 1
+  },
+  {
+   "id": "anniversary",
+   "s": "celebrations",
+   "n": "Anniversaries & Vow Renewals",
+   "k": "heart",
+   "p": "From USD 890",
+   "tm": "On request",
+   "loc": "Beach",
+   "d": "Renew your vows barefoot on the sand, or mark your anniversary with a surprise in your villa.",
+   "inc": [
+    "Ceremony",
+    "Floral decoration",
+    "Certificate",
+    "Cake"
+   ],
+   "tc": "",
+   "pair": [
+    "couples"
+   ]
+  },
+  {
+   "id": "birthday",
+   "s": "celebrations",
+   "n": "Birthdays",
+   "k": "cake",
+   "p": "From USD 120",
+   "tm": "On request",
+   "loc": "Your villa or a restaurant",
+   "d": "Cakes, balloons, villa decoration and a song from the team; we tailor it for any age.",
+   "inc": [
+    "Celebration cake",
+    "Villa decoration"
+   ],
+   "tc": "Order cakes 24 hours ahead.",
+   "pair": [
+    "kokko"
+   ]
+  },
+  {
+   "id": "kokko",
+   "s": "kids",
+   "n": "Kokko Learning Studio",
+   "k": "kite",
+   "sig": 1,
+   "p": "Complimentary for ages 4–12",
+   "tm": "09:00–18:00 daily",
+   "loc": "Kids area by the lagoon",
+   "d": "Kokko is where young guests learn through play: art, science, ocean discovery and Maldivian games led by our trained team.",
+   "inc": [
+    "Daily programme of activities",
+    "Healthy snacks",
+    "Weekly kids’ show"
+   ],
+   "tc": "Children under 4 with a parent or babysitter. Sign-in and sign-out by a parent.",
+   "pair": [
+    "junior-marine",
+    "family-fishing"
+   ],
+   "alsoSig": 1
+  },
+  {
+   "id": "junior-marine",
+   "s": "kids",
+   "n": "Junior Marine Biologist",
+   "k": "turtle",
+   "p": "USD 45 per child",
+   "tm": "Tuesday and Friday 10:00, 90 minutes",
+   "loc": "Kokko Learning Studio",
+   "d": "Children learn about corals, turtles and reef fish, then explore the shallows with our marine biologist.",
+   "inc": [
+    "Certificate",
+    "Snorkel gear"
+   ],
+   "tc": "Ages 6–12. Must be able to swim.",
+   "pair": [
+    "house-reef-snorkel"
+   ]
+  },
+  {
+   "id": "babysitting",
+   "s": "kids",
+   "n": "Babysitting",
+   "k": "moon",
+   "p": "USD 20 per hour",
+   "tm": "On request, 24 hours ahead",
+   "loc": "Your villa",
+   "d": "Trained team members look after little ones in your villa so you can enjoy an evening out.",
+   "inc": [],
+   "tc": "Minimum 2 hours. Book 24 hours ahead.",
+   "pair": [
+    "teppanyaki"
+   ]
+  },
+  {
+   "id": "family-fishing",
+   "s": "kids",
+   "n": "Family Fishing Trip",
+   "k": "fish",
+   "p": "USD 160 per family",
+   "tm": "Sunday 16:00, 2 hours",
+   "loc": "Main jetty",
+   "d": "A gentle sunset fishing trip designed for families, with small lines for small hands.",
+   "inc": [
+    "Boat and crew",
+    "Soft drinks",
+    "Life jackets in all sizes"
+   ],
+   "tc": "Up to 2 adults and 2 children.",
+   "pair": [
+    "fishing"
+   ]
+  },
+  {
+   "id": "bodu-beru",
+   "s": "culture",
+   "n": "Bodu Beru Night",
+   "k": "drum",
+   "p": "Complimentary",
+   "tm": "Friday 21:00",
+   "loc": "Main bar",
+   "d": "The thundering drums of Maldivian bodu beru, with dancers inviting guests to join in.",
+   "inc": [],
+   "tc": "",
+   "pair": [
+    "local-island"
+   ]
+  },
+  {
+   "id": "maldivian-cooking",
+   "s": "culture",
+   "n": "Maldivian Cooking Class",
+   "k": "chef",
+   "p": "USD 60 per person",
+   "tm": "Monday 11:00, 2 hours",
+   "loc": "Show kitchen",
+   "d": "Learn to make mas huni, garudhiya and hedhika, the island dishes our team grew up on.",
+   "inc": [
+    "Lunch",
+    "Recipe card"
+   ],
+   "tc": "Maximum eight guests.",
+   "pair": [
+    "cooking-class"
+   ]
+  },
+  {
+   "id": "crafts",
+   "s": "culture",
+   "n": "Island Crafts & Language",
+   "k": "leaf",
+   "p": "Complimentary",
+   "tm": "Wednesday 16:00",
+   "loc": "Beach pavilion",
+   "d": "Weave palm leaves, write your name in Thaana script and learn a few words of Dhivehi.",
+   "inc": [
+    "Materials"
+   ],
+   "tc": "",
+   "pair": [
+    "bodu-beru"
+   ]
+  },
+  {
+   "id": "floating-breakfast",
+   "s": "signature",
+   "n": "Floating Breakfast",
+   "k": "tray",
+   "sig": 1,
+   "p": "USD 95 per couple",
+   "tm": "Daily 07:30–10:00",
+   "loc": "Your villa pool",
+   "d": "Breakfast served on a floating tray in your private pool: tropical fruit, pastries, eggs your way and fresh juice.",
+   "inc": [
+    "Full breakfast for two",
+    "Sparkling wine on request"
+   ],
+   "tc": "Order by 20:00 the evening before. Pool villas only.",
+   "pair": [
+    "couples"
+   ]
+  },
+  {
+   "id": "stargazing",
+   "s": "signature",
+   "n": "Stargazing on the Jetty",
+   "k": "stars",
+   "sig": 1,
+   "p": "USD 120 per couple",
+   "tm": "Clear nights, 21:00",
+   "loc": "Main jetty end",
+   "d": "Far from city lights, our guide points out constellations from the end of the jetty with a telescope, blankets and hot chocolate.",
+   "inc": [
+    "Telescope and guide",
+    "Blankets",
+    "Hot chocolate or wine"
+   ],
+   "tc": "Weather dependent; your Hiyani will confirm on the day.",
+   "pair": [
+    "sandbank-dinner"
+   ]
+  }
+ ],
+ "WEEK": [
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "10:00",
+    "Kokko: ocean art",
+    "Kokko Learning Studio",
+    "kokko",
+    "kids"
+   ],
+   [
+    "16:00",
+    "Family Fishing Trip",
+    "Main jetty",
+    "family-fishing",
+    "kids",
+    1
+   ],
+   [
+    "17:00",
+    "Sunset Dolphin Cruise",
+    "Main jetty",
+    "sunset-cruise",
+    "",
+    1
+   ],
+   [
+    "20:00",
+    "Cinema Under the Stars",
+    "Beach lawn",
+    "cinema"
+   ]
+  ],
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "09:00",
+    "Manta & Turtle Safari",
+    "Main jetty",
+    "manta-safari",
+    "",
+    1
+   ],
+   [
+    "10:00",
+    "Guided House Reef Snorkel",
+    "Dive centre",
+    "house-reef-snorkel"
+   ],
+   [
+    "11:00",
+    "Maldivian Cooking Class",
+    "Show kitchen",
+    "maldivian-cooking",
+    "",
+    1
+   ],
+   [
+    "17:00",
+    "Sunset Dolphin Cruise",
+    "Main jetty",
+    "sunset-cruise",
+    "",
+    1
+   ],
+   [
+    "20:30",
+    "Live Band",
+    "Main bar",
+    "live-band"
+   ]
+  ],
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "10:00",
+    "Junior Marine Biologist",
+    "Kokko Learning Studio",
+    "junior-marine",
+    "kids",
+    1
+   ],
+   [
+    "17:00",
+    "Sunset Dolphin Cruise",
+    "Main jetty",
+    "sunset-cruise",
+    "",
+    1
+   ],
+   [
+    "17:30",
+    "Sunset Fishing",
+    "Main jetty",
+    "fishing",
+    "",
+    1
+   ],
+   [
+    "19:00",
+    "Asian Night",
+    "The Main Restaurant",
+    "main-restaurant"
+   ]
+  ],
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "10:00",
+    "Guided House Reef Snorkel",
+    "Dive centre",
+    "house-reef-snorkel"
+   ],
+   [
+    "15:00",
+    "Local Island Visit",
+    "Main jetty",
+    "local-island",
+    "",
+    1
+   ],
+   [
+    "16:00",
+    "Island Crafts & Language",
+    "Beach pavilion",
+    "crafts"
+   ],
+   [
+    "18:00",
+    "Wine & Cheese Tasting",
+    "Wine cellar",
+    "wine-tasting",
+    "",
+    1
+   ],
+   [
+    "21:00",
+    "Karaoke Night",
+    "Main bar",
+    "karaoke"
+   ]
+  ],
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "11:00",
+    "Culinary Masterclass",
+    "Show kitchen",
+    "cooking-class",
+    "",
+    1
+   ],
+   [
+    "16:00",
+    "Kokko: kite making",
+    "Kokko Learning Studio",
+    "kokko",
+    "kids"
+   ],
+   [
+    "17:00",
+    "Sunset Dolphin Cruise",
+    "Main jetty",
+    "sunset-cruise",
+    "",
+    1
+   ],
+   [
+    "17:30",
+    "Sunset Fishing",
+    "Main jetty",
+    "fishing",
+    "",
+    1
+   ],
+   [
+    "20:30",
+    "Live Band",
+    "Main bar",
+    "live-band"
+   ]
+  ],
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "09:00",
+    "Manta & Turtle Safari",
+    "Main jetty",
+    "manta-safari",
+    "",
+    1
+   ],
+   [
+    "10:00",
+    "Junior Marine Biologist",
+    "Kokko Learning Studio",
+    "junior-marine",
+    "kids",
+    1
+   ],
+   [
+    "17:00",
+    "Sunset Dolphin Cruise",
+    "Main jetty",
+    "sunset-cruise",
+    "",
+    1
+   ],
+   [
+    "19:00",
+    "Seafood Night",
+    "The Main Restaurant",
+    "main-restaurant"
+   ],
+   [
+    "21:00",
+    "Bodu Beru Night",
+    "Main bar",
+    "bodu-beru"
+   ]
+  ],
+  [
+   [
+    "07:00",
+    "Sunrise Yoga",
+    "Yoga pavilion",
+    "yoga"
+   ],
+   [
+    "10:00",
+    "Guided House Reef Snorkel",
+    "Dive centre",
+    "house-reef-snorkel"
+   ],
+   [
+    "15:00",
+    "Kids’ show",
+    "Kokko Learning Studio",
+    "kokko",
+    "kids"
+   ],
+   [
+    "17:00",
+    "Sunset Dolphin Cruise",
+    "Main jetty",
+    "sunset-cruise",
+    "",
+    1
+   ],
+   [
+    "17:30",
+    "Sunset Fishing",
+    "Main jetty",
+    "fishing",
+    "",
+    1
+   ],
+   [
+    "21:30",
+    "Silent DJ Beach Party",
+    "Sunset Bar beach",
+    "silent-dj"
+   ]
+  ]
+ ],
+ "FAC": [
+  {
+   "id": "reception",
+   "n": "Reception & Hiyani desk",
+   "h": "24 hours",
+   "o": [
+    0,
+    24
+   ],
+   "x": 52,
+   "y": 56
+  },
+  {
+   "id": "restaurant",
+   "n": "The Main Restaurant",
+   "h": "07:00–22:00",
+   "o": [
+    7,
+    22
+   ],
+   "x": 44,
+   "y": 62,
+   "e": "main-restaurant"
+  },
+  {
+   "id": "bar",
+   "n": "Sunset Bar",
+   "h": "10:00–00:00",
+   "o": [
+    10,
+    24
+   ],
+   "x": 18,
+   "y": 48,
+   "e": "sunset-bar"
+  },
+  {
+   "id": "spa",
+   "n": "Spa",
+   "h": "09:00–21:00",
+   "o": [
+    9,
+    21
+   ],
+   "x": 80,
+   "y": 28,
+   "e": "spa-ritual"
+  },
+  {
+   "id": "gym",
+   "n": "Fitness Centre",
+   "h": "24 hours",
+   "o": [
+    0,
+    24
+   ],
+   "x": 70,
+   "y": 40,
+   "e": "gym"
+  },
+  {
+   "id": "dive",
+   "n": "Dive & Water Sports Centre",
+   "h": "08:00–18:00",
+   "o": [
+    8,
+    18
+   ],
+   "x": 76,
+   "y": 60,
+   "e": "water-sports"
+  },
+  {
+   "id": "kids",
+   "n": "Kokko Learning Studio",
+   "h": "09:00–18:00",
+   "o": [
+    9,
+    18
+   ],
+   "x": 34,
+   "y": 36,
+   "e": "kokko"
+  },
+  {
+   "id": "jetty",
+   "n": "Main jetty",
+   "h": "Departure point for excursions",
+   "o": [
+    0,
+    24
+   ],
+   "x": 54,
+   "y": 84
+  },
+  {
+   "id": "shop",
+   "n": "Boutique",
+   "h": "09:00–21:00",
+   "o": [
+    9,
+    21
+   ],
+   "x": 60,
+   "y": 50
+  },
+  {
+   "id": "clinic",
+   "n": "Doctor & first aid",
+   "h": "On call 24 hours via reception",
+   "o": [
+    0,
+    24
+   ],
+   "x": 48,
+   "y": 46
+  }
+ ],
+ "PLANS": [
+  [
+   "Bed & Breakfast",
+   "Breakfast at The Main Restaurant"
+  ],
+  [
+   "Half Board",
+   "Breakfast and dinner at The Main Restaurant"
+  ],
+  [
+   "Full Board",
+   "Breakfast, lunch and dinner at The Main Restaurant"
+  ],
+  [
+   "All-Inclusive",
+   "All meals, selected drinks 10:00–00:00, one excursion per stay, non-motorised water sports"
+  ],
+  [
+   "Premium All-Inclusive",
+   "All-Inclusive plus premium drinks, one Teppanyaki dinner and one spa treatment per stay"
+  ]
+ ],
+ "ESS": [
+  [
+   "Wi-Fi",
+   "Network \"Madifushi-Guest\", free across the island"
+  ],
+  [
+   "Hiyani",
+   "WhatsApp or villa phone extension 2000, 24 hours"
+  ],
+  [
+   "Check-out",
+   "12:00; late check-out on request through your Hiyani"
+  ],
+  [
+   "Emergency",
+   "Dial 0 from any villa phone; doctor on call 24 hours"
+  ],
+  [
+   "Currency",
+   "US dollars; all purchases charged to your villa"
+  ],
+  [
+   "Prices",
+   "Plus 10% service charge and applicable government tax"
+  ],
+  [
+   "Dress code",
+   "Smart casual at dinner; cover up away from the beach"
+  ],
+  [
+   "Local islands",
+   "Modest dress; no alcohol on inhabited islands"
+  ]
+ ]
+}
