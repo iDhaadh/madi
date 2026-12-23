@@ -156,6 +156,7 @@ Point the Cloudflare tunnel at `http://localhost:3000`.
 - [ ] Replace the sample content with real experiences, prices, terms and photos.
 - [ ] Under **Resort Directory**, set the real Hiyani desk WhatsApp number and extension.
 - [ ] Under **Hiyani butlers**, add every butler with a work WhatsApp number and print their cards.
+- [ ] Under **Admin → Branding** (Digital Marketing and IT), upload the logo and favicon, and set the names, colours and home page welcome.
 - [ ] Upload the resort's illustrated map (Resort Directory → Island map → Upload map), then use **Place pin** on every outlet and public area and save. Pins are stored as percentages of the map, so after replacing the map, check each pin again.
 - [ ] Serve it over HTTPS behind a reverse proxy (IIS, nginx or Caddy) on a subdomain such as `madi.<resort domain>`. Set `HOST=127.0.0.1` and `MADI_SECURE_COOKIE=1`.
 - [ ] Back up `data/` and `uploads/` every night. The database is a single SQLite file.

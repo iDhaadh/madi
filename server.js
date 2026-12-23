@@ -219,6 +219,38 @@ function serveStatic(res, dir, rel, cache) {
   });
 }
 
+// ---------------------------------------------------------------- branding
+// Logo, icon, names, colours and home page welcome, set under Admin > Branding. The server writes them into the
+// page itself, so guests never see the old colours first and shared links get a proper title and picture.
+const BRAND = { name: 'Madi', resort: 'Madifushi', resort_full: 'Madifushi Private Island', logo: '', logo_dark: '', header: 'both', logo_h: 34, icon: '', touch: '',
+  main: '#0b4a55', accent: '#37c2bb', button: '#ff6b55', hero_photo: '', hero_title: 'Welcome to Madifushi',
+  hero_text: 'Everything the island offers, in one place. Explore, save what you love, and your Hiyani will arrange it.' };
+function cleanBrand(v) {
+  v = v && typeof v === 'object' ? v : {};
+  const text = (k, n) => String(v[k] ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) || BRAND[k];
+  const img = (k) => /^\/uploads\/[\w.-]+\.(png|jpg|webp)$/.test(String(v[k] || '')) ? String(v[k]) : '';
+  const hex = (k) => /^#[0-9a-f]{6}$/i.test(String(v[k] || '')) ? String(v[k]).toLowerCase() : BRAND[k];
+  return { name: text('name', 30), resort: text('resort', 40), resort_full: text('resort_full', 60), logo: img('logo'), logo_dark: img('logo_dark'),
+    header: ['both', 'logo', 'name'].includes(v.header) ? v.header : 'both', logo_h: Math.max(22, Math.min(60, Math.round(+v.logo_h) || BRAND.logo_h)), icon: img('icon'), touch: img('touch'),
+    main: hex('main'), accent: hex('accent'), button: hex('button'), hero_photo: img('hero_photo'), hero_title: text('hero_title', 80), hero_text: text('hero_text', 240) };
+}
+const getBrand = () => cleanBrand(J(q("SELECT value FROM kv WHERE key='brand'").get()?.value, null));
+const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function servePage(req, res, file, admin) {
+  const b = getBrand(), t = escHtml(admin ? b.name + ' content system' : b.name + ' · ' + b.resort), m = b.main;
+  // Tints and the dark theme follow the main colour once it has been changed.
+  const tints = m === BRAND.main ? '' : admin ? `--sea2:color-mix(in srgb,${m} 9%,#fff);`
+    : `--sea2:light-dark(color-mix(in srgb,${m} 9%,#fff),color-mix(in srgb,${m} 34%,#0a0d10));--bg:light-dark(#fff,color-mix(in srgb,${m} 18%,#0a0d10));--card:light-dark(#fff,color-mix(in srgb,${m} 27%,#0a0d10));--line:light-dark(color-mix(in srgb,${m} 16%,#fff),color-mix(in srgb,${m} 45%,#14181c));`;
+  const host = /^[\w.-]+(:\d+)?$/.test(req.headers.host || '') ? req.headers.host : '', pic = b.hero_photo || b.touch;
+  const head = `<title>${t}</title>
+<link rel="icon" href="${b.icon || '/icon.svg'}">${b.touch ? `<link rel="apple-touch-icon" href="${b.touch}">` : ''}
+<meta name="theme-color" content="${m}"><meta name="brand" content="${escHtml(JSON.stringify(b))}">${admin ? '' : `
+<meta property="og:title" content="${t}"><meta property="og:description" content="${escHtml(b.hero_text)}">${pic && host ? `<meta property="og:image" content="${SECURE_COOKIE ? 'https' : 'http'}://${host}${pic}">` : ''}`}`;
+  const html = fs.readFileSync(file, 'utf8').replace(/<title>[^<]*<\/title>/, () => head)
+    .replace('</head>', () => `<style>:root{--sea:${m};--turq:${b.accent};--coral:${b.button};${tints}}</style>\n</head>`);
+  res.writeHead(200, { ...SEC_HEADERS, 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }); res.end(html);
+}
+
 // ---------------------------------------------------------------- routes
 const routes = [];
 const route = (method, pattern, handler, opts = {}) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), handler, ...opts });
@@ -570,14 +602,17 @@ route('PUT', '/api/admin/facilities', ({ user, body }) => {
   });
   audit(user.id, 'directory updated', 'facilities'); return { ok: true };
 });
+route('GET', '/api/admin/brand', ({ user }) => { need(user, can.settings(user)); return { brand: getBrand(), defaults: BRAND }; });
 route('PUT', '/api/admin/kv/:key', ({ user, params, body }) => {
   const k = params.key;
-  if (!['hiyani', 'plans', 'essentials', 'brochures', 'map'].includes(k)) fail(404, 'Unknown setting');
+  if (!['hiyani', 'plans', 'essentials', 'brochures', 'map', 'brand'].includes(k)) fail(404, 'Unknown setting');
+  if (k === 'brand') need(user, can.settings(user), 'Only Digital Marketing and IT can change the branding');
   need(user, k === 'hiyani' || k === 'plans' ? can.settings(user) || can.directory(user) : can.directory(user));
   let v = body.value;
   if (k === 'hiyani') v = { wa: String(v.wa || '').replace(/\D/g, '').slice(0, 15), ext: String(v.ext || '').slice(0, 10), hours: String(v.hours || '').slice(0, 60), link_days: Math.max(1, Math.min(60, Math.round(+v.link_days) || 14)) };
   // The island map: an uploaded picture and its size. Pins are kept as percentages of it; null puts the placeholder back.
   else if (k === 'map') { const u = String(v?.url || ''), w = Math.round(+v?.w), h = Math.round(+v?.h); v = u.startsWith('/uploads/') && w > 0 && h > 0 && w <= 20000 && h <= 20000 ? { url: u.slice(0, 200), w, h } : null; }
+  else if (k === 'brand') v = cleanBrand(v);
   else if (k === 'brochures') v = (Array.isArray(v) ? v : []).map(b => ({ n: String(b.n || '').slice(0, 120), url: String(b.url || '').startsWith('/uploads/') ? String(b.url) : '' })).filter(b => b.n);
   else v = (Array.isArray(v) ? v : []).map(r => [String(r[0] || '').slice(0, 120), String(r[1] || '').slice(0, 500)]).filter(r => r[0]);
   q('INSERT OR REPLACE INTO kv(key,value,updated_by,updated_at) VALUES(?,?,?,?)').run(k, JSON.stringify(v), user.id, now());
@@ -679,8 +714,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (p.startsWith('/uploads/')) return serveStatic(res, UPLOADS, p.slice(9), 'public, max-age=31536000, immutable');
     if (p === '/admin' ) { res.writeHead(302, { Location: '/admin/' }); return res.end(); }
+    if (p === '/admin/' || p === '/admin/index.html') return servePage(req, res, path.join(ROOT, 'public', 'admin', 'index.html'), true);
     if (p.startsWith('/admin/')) return serveStatic(res, path.join(ROOT, 'public', 'admin'), p.slice(7) || 'index.html');
-    if (p === '/' || p === '/index.html') return serveStatic(res, path.join(ROOT, 'public'), 'index.html');
+    if (p === '/' || p === '/index.html') return servePage(req, res, path.join(ROOT, 'public', 'index.html'));
     return serveStatic(res, path.join(ROOT, 'public'), p.slice(1));
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.code, { error: e.message });

@@ -9,7 +9,9 @@ const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const ROLE_NAMES = { admin: 'IT administrator', approver: 'Digital Marketing (approver)', editor: 'Department editor', ops: 'Front Office / duty manager', viewer: 'Viewer (management)' };
 const STATUS = { published: 'Live', draft: 'Draft', in_review: 'Awaiting review', changes: 'Changes requested' };
 const ILLUS = ['dine', 'cocktail', 'wine', 'chef', 'dive', 'snorkel', 'surf', 'manta', 'turtle', 'boat', 'fish', 'village', 'sandbank', 'tray', 'music', 'guitar', 'cinema', 'mic', 'ball', 'spa', 'yoga', 'gym', 'heart', 'ring', 'cake', 'kite', 'moon', 'drum', 'leaf', 'stars', 'star'];
-const RAY = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff"/><path d="M20 11c6 0 12 3 16 8-5 0-9 2-12 4l-4 9-4-9c-3-2-7-4-12-4 4-5 10-8 16-8z" fill="#0b4a55"/><path d="M20 32v5" stroke="#0b4a55" stroke-width="1.5"/></svg>';
+// Branding, written into the page head by the server.
+const BR = (() => { try { return JSON.parse(document.querySelector('meta[name=brand]').content); } catch { return { name: 'Madi', resort: 'Madifushi', resort_full: 'Madifushi Private Island', logo: '', logo_dark: '', header: 'both', main: '#0b4a55', accent: '#37c2bb', button: '#ff6b55' }; } })();
+const RAY = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff"/><path d="M20 11c6 0 12 3 16 8-5 0-9 2-12 4l-4 9-4-9c-3-2-7-4-12-4 4-5 10-8 16-8z" fill="' + BR.main + '"/><path d="M20 32v5" stroke="' + BR.main + '" stroke-width="1.5"/></svg>';
 
 // ------------------------------------------------------------ api & ui helpers
 async function api(method, url, body) {
@@ -66,6 +68,7 @@ async function start() {
   try { const r = await api('GET', '/api/me'); S.me = r.user; S.boot = await api('GET', '/api/admin/bootstrap'); } catch { S.me = null; }
   render();
 }
+const sideMark = () => BR.logo_dark ? `<img src="${esc(BR.logo_dark)}" alt="${esc(BR.name)}">` : BR.logo ? `<img class="plate" src="${esc(BR.logo)}" alt="${esc(BR.name)}">` : RAY;
 window.addEventListener('hashchange', () => { S.sideOpen = false; render(); });
 
 function render() {
@@ -75,10 +78,10 @@ function render() {
   const reviewN = S.boot.counts.filter(c => c.status === 'in_review').reduce((a, b) => a + b.c, 0);
   const nav = (href, label, extra = '') => `<a href="#${href}" class="${(view === href.split('/')[0] && (!href.includes('/') || arg === href.split('/')[1])) ? 'on' : ''}">${label}${extra}</a>`;
   $('#root').innerHTML = `
-  <div class="mtop"><button id="menuB" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>Madi</b></div>
+  <div class="mtop"><button id="menuB" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>${esc(BR.name)}</b></div>
   <div class="shell">
    <nav class="side ${S.sideOpen ? 'open' : ''}" aria-label="Content system">
-    <div class="brand">${RAY}<div><b>Madi</b><small>Content system</small></div></div>
+    <div class="brand">${sideMark()}<div>${BR.header === 'logo' && BR.logo ? '' : `<b>${esc(BR.name)}</b>`}<small>Content system</small></div></div>
     ${nav('dashboard', 'Overview', P().publish && reviewN ? `<span class="n">${reviewN}</span>` : '')}
     ${nav('analytics', 'Guest analytics')}
     <div class="grp">Guest sections</div>
@@ -86,7 +89,7 @@ function render() {
     <div class="grp">Schedules and information</div>
     ${nav('events', 'What’s On')}${nav('directory', 'Resort Directory')}${nav('butlers', 'Hiyani butlers')}${nav('notices', 'Notices')}
     <div class="grp">Admin</div>
-    ${P().users ? nav('users', 'Users') : ''}${['admin', 'approver', 'viewer'].includes(S.me.role) ? nav('activity', 'Activity log') : ''}${nav('account', 'My account')}
+    ${P().users ? nav('users', 'Users') : ''}${P().settings ? nav('branding', 'Branding') : ''}${['admin', 'approver', 'viewer'].includes(S.me.role) ? nav('activity', 'Activity log') : ''}${nav('account', 'My account')}
     <a href="/" target="_blank" rel="noopener">Open guest site ↗</a>
     <div class="me"><b>${esc(S.me.name)}</b>${esc(ROLE_NAMES[S.me.role])}<br><a href="#" id="logout" style="color:#fff">Sign out</a></div>
    </nav>
@@ -94,7 +97,7 @@ function render() {
   </div>`;
   $('#menuB').onclick = () => { S.sideOpen = !S.sideOpen; $('.side').classList.toggle('open', S.sideOpen); };
   $('#logout').onclick = run(async (e) => { e.preventDefault(); await api('POST', '/api/logout'); S.me = null; location.hash = ''; render(); });
-  const views = { analytics: vAnalytics, dashboard: vDash, section: vSection, item: vItem, new: vNew, events: vEvents, directory: vDirectory, butlers: vButlers, notices: vNotices, users: vUsers, activity: vActivity, account: vAccount };
+  const views = { analytics: vAnalytics, dashboard: vDash, section: vSection, item: vItem, new: vNew, events: vEvents, directory: vDirectory, butlers: vButlers, notices: vNotices, users: vUsers, branding: vBranding, activity: vActivity, account: vAccount };
   run(views[view] || vDash)(arg);
 }
 async function refreshBoot() { S.boot = await api('GET', '/api/admin/bootstrap'); }
@@ -102,7 +105,7 @@ async function refreshBoot() { S.boot = await api('GET', '/api/admin/bootstrap')
 function renderLogin() {
   $('#root').innerHTML = `<div class="login">
    <div class="art"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset=".5" stop-color="#ff7b6b"/></linearGradient><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8a99"/><stop offset="1" stop-color="#0b4a55"/></linearGradient></defs><rect width="400" height="300" fill="url(#lg)"/><circle cx="290" cy="120" r="34" fill="#fff" opacity=".35"/><path d="M0 170 Q100 160 200 170 T400 168 V300 H0Z" fill="url(#lw)"/><path d="M200 150c20 0 40 8 56 20-18 0-30 6-40 12l-16 30-16-30c-10-6-22-12-40-12 16-12 36-20 56-20z" fill="#073840" opacity=".85"/></svg>
-    <div><h1>Madi</h1><p>Content system for department heads. Keep menus, experiences, schedules and resort information up to date for every guest.</p></div></div>
+    <div><h1>${esc(BR.name)}</h1><p>Content system for department heads. Keep menus, experiences, schedules and resort information up to date for every guest.</p></div></div>
    <form id="lf" novalidate><h2 style="margin-bottom:6px">Sign in</h2><p class="muted">Use the account IT set up for you.</p>
     <label class="f" for="em">Work email</label><input class="in" id="em" type="email" autocomplete="username" required>
     <label class="f" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="current-password" required>
@@ -453,8 +456,8 @@ const face = (b, cls = 'face') => b.photo ? `<img class="${cls}" src="${esc(b.ph
 const cardUrl = (b) => location.origin + '/?h=' + b.code;
 function butlerCard(b) {
   const first = esc(String(b.name).trim().split(/\s+/)[0]);
-  return `<div class="bcard"><div class="bc-top">${RAY}<span>Madi</span></div>${face(b, 'bc-face')}<p class="bc-k">Your Hiyani</p><h2>${esc(b.name)}</h2>
-   <div class="bc-qr">${window.madiQR ? madiQR.svg(cardUrl(b)) : ''}</div><p class="bc-s">Scan with your phone camera to open Madi, your island guide.<br>Your messages will go straight to ${first}.</p></div>`;
+  return `<div class="bcard"><div class="bc-top">${BR.header === 'name' ? '' : BR.logo ? `<img src="${esc(BR.logo)}" alt="">` : RAY}${BR.header === 'logo' ? '' : `<span>${esc(BR.name)}</span>`}</div>${face(b, 'bc-face')}<p class="bc-k">Your Hiyani</p><h2>${esc(b.name)}</h2>
+   <div class="bc-qr">${window.madiQR ? madiQR.svg(cardUrl(b)) : ''}</div><p class="bc-s">Scan with your phone camera to open ${esc(BR.name)}, your island guide.<br>Your messages will go straight to ${first}.</p></div>`;
 }
 function printCards(list) {
   // One card: a full A4 page. Several: four to a page, ready to cut out.
@@ -470,7 +473,7 @@ function printCards(list) {
 const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function cardPicture(b, kind) {
   await Promise.all(['40px Marcellus', '400 40px Jost', '600 40px Jost'].map(f => document.fonts.load(f).catch(() => {})));
-  const logo = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RAY.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
+  const logo = (BR.logo && await loadImg(BR.logo).catch(() => null)) || await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RAY.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
   const photo = b.photo ? await loadImg(b.photo).catch(() => null) : null;
   const qr = madiQR.matrix(cardUrl(b)), first = String(b.name).trim().split(/\s+/)[0];
   const W = 1080, H = kind === 'square' ? 1080 : 1920, cv = document.createElement('canvas');
@@ -480,11 +483,13 @@ async function cardPicture(b, kind) {
   const fit = (txt, px, fam, wt, max) => { do { font(px, fam, wt); } while (g.measureText(txt).width > max && --px > 10); return px; };
   const drawQR = (x, y, size) => { const n = qr.length, q = size / (n + 8); g.fillStyle = '#fff'; g.fillRect(x, y, size, size); g.fillStyle = '#0b2f36';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr[r][c]) g.fillRect(Math.floor(x + (c + 4) * q), Math.floor(y + (r + 4) * q), Math.ceil(q), Math.ceil(q)); };
-  const brand = (cx, y, h) => { font(h * 0.78, 'M'); const tw = g.measureText('Madi').width, gap = h * 0.3, x0 = cx - (h + gap + tw) / 2;
-    g.drawImage(logo, x0, y, h, h); g.fillStyle = '#0b4a55'; g.textAlign = 'left'; g.fillText('Madi', x0 + h + gap, y + h * 0.78); g.textAlign = 'center'; };
+  const brand = (cx, y, h) => { const pic = BR.header !== 'name', txt = BR.header !== 'logo' ? BR.name : ''; font(h * 0.78, 'M');
+    let lh = h, lw = pic ? h * (logo.naturalWidth || 1) / (logo.naturalHeight || 1) : 0; const max = txt ? 420 : 560; if (lw > max) { lh *= max / lw; lw = max; }
+    const tw = txt ? g.measureText(txt).width : 0, gap = pic && txt ? h * 0.3 : 0, x0 = cx - (lw + gap + tw) / 2;
+    if (pic) g.drawImage(logo, x0, y + (h - lh) / 2, lw, lh); g.fillStyle = BR.main; g.textAlign = 'left'; if (txt) g.fillText(txt, x0 + lw + gap, y + h * 0.78); g.textAlign = 'center'; };
   const drawFace = (cx, cy, r) => { g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
     if (photo) { const s = Math.max(2 * r / photo.width, 2 * r / photo.height), w = photo.width * s, h = photo.height * s; g.drawImage(photo, cx - w / 2, cy - h / 2, w, h); }
-    else { g.fillStyle = '#e1f3f2'; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.fillStyle = '#0b4a55'; font(r * 0.72, 'J', 600); g.textBaseline = 'middle'; g.fillText(initials(b.name), cx, cy + r * 0.04); g.textBaseline = 'alphabetic'; }
+    else { g.fillStyle = '#e1f3f2'; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.fillStyle = BR.main; font(r * 0.72, 'J', 600); g.textBaseline = 'middle'; g.fillText(initials(b.name), cx, cy + r * 0.04); g.textBaseline = 'alphabetic'; }
     g.restore(); };
   const wrap = (txt, max) => { const out = []; let line = ''; for (const w of txt.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; };
   if (kind === 'square') {
@@ -495,8 +500,8 @@ async function cardPicture(b, kind) {
     g.fillStyle = '#0b2f36'; fit(b.name, 64, 'M', 400, 760); g.fillText(b.name, 540, 868);
   } else {
     // Status / sharing: the printed card on the resort's sea colour.
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b4a55'); bg.addColorStop(1, '#0b2f36'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.82)'; font(30, 'J', 500); spaced('MADIFUSHI PRIVATE ISLAND', 540, 250, 30 * 0.22);
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, BR.main); bg.addColorStop(1, BR.main === '#0b4a55' ? '#0b2f36' : BR.main); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.82)'; font(30, 'J', 500); spaced(BR.resort_full.toUpperCase(), 540, 250, 30 * 0.22);
     const s = 10, cx = 540, x = 90, y = 320; // 10 px per mm: the 90 × 128 mm card becomes 900 × 1280
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(x, y, 90 * s, 128 * s, 5 * s) : g.rect(x, y, 90 * s, 128 * s); g.fill();
     brand(cx, y + 7 * s, 8 * s); drawFace(cx, y + 32 * s, 12 * s);
@@ -504,7 +509,7 @@ async function cardPicture(b, kind) {
     g.fillStyle = '#0b2f36'; fit(b.name, 6.7 * s, 'M', 400, 78 * s); g.fillText(b.name, cx, y + 57.5 * s);
     drawQR(cx - 23 * s, y + 61 * s, 46 * s);
     g.fillStyle = '#3d5f63'; font(3 * s, 'J', 400);
-    const lines = [...wrap('Scan with your phone camera to open Madi, your island guide.', 76 * s), `Your messages will go straight to ${first}.`];
+    const lines = [...wrap('Scan with your phone camera to open ' + BR.name + ', your island guide.', 76 * s), `Your messages will go straight to ${first}.`];
     lines.forEach((l, i) => g.fillText(l, cx, y + 112 * s + i * 4.4 * s));
   }
   return new Promise(ok => cv.toBlob(ok, 'image/png'));
@@ -590,6 +595,94 @@ async function vNotices() {
 }
 
 // ------------------------------------------------------------ users
+// ------------------------------------------------------------ branding
+// Logos and icons keep their transparency (photos become JPEG in fileToData).
+async function drawable(file) {
+  if (!/^image\//.test(file.type)) throw new Error('Please choose a PNG, SVG, JPEG or WebP picture');
+  const url = URL.createObjectURL(file);
+  try { return await loadImg(url); } catch { throw new Error('This picture could not be read. Try a PNG.'); } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+}
+const sizeOf = (i) => ({ w: i.naturalWidth || 600, h: i.naturalHeight || 600 });
+const sendPng = async (c, name) => (await api('POST', '/api/admin/media', { name, data: c.toDataURL('image/png') })).url;
+async function uploadLogo(file) {
+  const img = await drawable(file), { w, h } = sizeOf(img), k = file.type === 'image/svg+xml' ? Math.min(1200 / w, 500 / h) : Math.min(1, 1200 / w, 500 / h);
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+  // Trim empty space around the logo so its size in the header is the size you see.
+  const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+  if (x1 < 0) throw new Error('This picture is empty');
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0);
+  return { url: await sendPng(o, file.name), solid: clear < c.width * c.height * 0.02 };
+}
+async function uploadIcon(file) {
+  const img = await drawable(file), { w, h } = sizeOf(img);
+  const make = (size, pad, bg) => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, size, size); }
+    const k = size * (1 - 2 * pad) / Math.max(w, h); g.drawImage(img, (size - w * k) / 2, (size - h * k) / 2, w * k, h * k); return c; };
+  return { icon: await sendPng(make(256, 0), 'icon ' + file.name), touch: await sendPng(make(180, 0.1, '#ffffff'), 'home screen icon ' + file.name) };
+}
+const lum = (hex) => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const onWhite = (hex) => 1.05 / (lum(hex) + 0.05); // contrast of white text on this colour
+
+async function vBranding() {
+  if (!P().settings) { $('#main').innerHTML = '<p class="empty">Digital Marketing and IT look after the branding.</p>'; return; }
+  const { brand, defaults } = await api('GET', '/api/admin/brand'); const b = { ...brand };
+  const pic = (id, label, hint, dark) => `<div class="bup"><div class="bupv ${dark ? 'dark' : ''}" id="v-${id}"></div><div><b>${label}</b><p class="hint" style="margin:2px 0 8px">${hint}</p>
+    <div class="btns"><label class="btn o s" style="cursor:pointer">Upload<input type="file" id="f-${id}" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden></label><button class="btn o s" id="x-${id}">Remove</button></div></div></div>`;
+  const text = (k, label, hint, max) => `<label class="f" for="b-${k}">${label} <small>${hint}</small></label><input class="in" id="b-${k}" data-b="${k}" maxlength="${max}" value="${esc(b[k])}">`;
+  const col = (k, label, hint) => `<div><label class="f" for="b-${k}">${label} <small>${hint}</small></label><div class="colr"><input type="color" id="b-${k}" data-c="${k}" value="${b[k]}"><input class="in" data-h="${k}" value="${b[k]}" maxlength="7" aria-label="${label} colour code"></div></div>`;
+  $('#main').innerHTML = `
+  <div class="head"><div><h1>Branding</h1><p class="muted">Logo, icon, colours and the home page welcome. Guests see changes as soon as you save.</p></div>
+   <div class="btns"><button class="btn o" id="brDef">Restore defaults</button><button class="btn" id="brSave">Save branding</button></div></div>
+  <div class="brg"><div>
+   <section class="panel"><h2>Logo and header</h2>
+    ${pic('logo', 'Logo', 'A PNG or SVG with a transparent background works best. Empty space around it is trimmed.')}
+    ${pic('logo_dark', 'Logo for dark backgrounds', 'Optional: a white or light version, for phones in dark mode and this admin menu. Without it, your logo sits on a white plate there.', true)}
+    <div class="two"><div><label class="f" for="b-header">Header shows</label><select class="in" id="b-header"><option value="both">Logo and name</option><option value="logo">Logo only</option><option value="name">Name only</option></select></div>
+    <div><label class="f" for="b-logo_h">Logo height <small id="lhv"></small></label><input type="range" id="b-logo_h" min="22" max="60" value="${b.logo_h}" style="width:100%"></div></div></section>
+   <section class="panel"><h2>Browser and home screen icon</h2>
+    ${pic('icon', 'Icon (favicon)', 'A simple square symbol. Shown on the browser tab, and when a guest adds the site to their home screen.')}</section>
+   <section class="panel"><h2>Names</h2><div class="two"><div>${text('name', 'Portal name', '', 30)}</div><div>${text('resort', 'Resort name', 'short', 40)}</div></div>${text('resort_full', 'Full resort name', 'on butler card pictures', 60)}</section>
+   <section class="panel"><h2>Colours</h2><div class="two">${col('main', 'Main', 'menus, bands')}${col('accent', 'Accent', 'highlights')}${col('button', 'Buttons', 'and offers')}</div><div id="cwarn"></div></section>
+   <section class="panel"><h2>Home page welcome</h2>
+    ${pic('hero_photo', 'Header photo', 'A wide landscape photo. Without one, guests see the sunset illustration.')}
+    ${text('hero_title', 'Title', '', 80)}<label class="f" for="b-hero_text">Text</label><textarea class="in" id="b-hero_text" data-b="hero_text" rows="3" maxlength="240">${esc(b.hero_text)}</textarea></section>
+  </div><aside class="panel brprev"><h2>Preview</h2><div id="brp"></div></aside></div>`;
+  let dirty = false;
+  const emblem = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="MAIN"/><path d="M20 11c6 0 12 3 16 8-5 0-9 2-12 4l-4 9-4-9c-3-2-7-4-12-4 4-5 10-8 16-8z" fill="ACC"/><path d="M20 32v5" stroke="ACC" stroke-width="1.5"/></svg>`;
+  const draw = () => {
+    const em = emblem.replace('MAIN', b.main).replaceAll('ACC', b.accent);
+    for (const k of ['logo', 'logo_dark', 'icon', 'hero_photo']) { $('#v-' + k).innerHTML = b[k] ? `<img src="${esc(b[k])}" alt="">` : k === 'icon' || k === 'logo' ? em : '<span>None</span>'; $('#x-' + k).hidden = !b[k]; }
+    $('#lhv').textContent = b.logo_h + ' px'; $('#b-logo_h').disabled = !b.logo || b.header === 'name';
+    const bar = (dark) => { const src = dark && b.logo_dark ? b.logo_dark : b.logo;
+      const m = b.header === 'name' ? '' : src ? `<img src="${esc(src)}" alt="" style="height:${b.logo_h}px${dark && !b.logo_dark ? ';background:#fff;padding:4px 8px;border-radius:8px' : ''}">` : em;
+      return `<div class="pbar ${dark ? 'dark' : ''}">${m}${b.header === 'logo' ? '' : `<span>${esc(b.name)}</span><small>${esc(b.resort)}</small>`}</div>`; };
+    $('#brp').innerHTML = `<div class="ptab">${b.icon ? `<img src="${esc(b.icon)}" alt="">` : em}<span>${esc(b.name)} · ${esc(b.resort)}</span></div>
+     <div class="pph">${bar(false)}<div class="phero" style="${b.hero_photo ? `background-image:linear-gradient(180deg,transparent 30%,rgba(4,30,36,.8)),url('${esc(b.hero_photo)}')` : ''}"><b>${esc(b.hero_title)}</b><p>${esc(b.hero_text)}</p></div>
+      <div class="pband" style="background:${b.main}">Reservations through your Hiyani<i style="background:${b.accent}"></i></div><div class="pbtn" style="background:${b.button}">Message on WhatsApp</div></div>
+     <p class="hint">Header in dark mode</p><div class="pph">${bar(true)}</div>`;
+    const w = [];
+    if (b.main !== defaults.main && onWhite(b.main) < 4.5) w.push('White text on the main colour is hard to read. Choose a darker shade.');
+    if (b.button !== defaults.button && onWhite(b.button) < 2.8) w.push('White text on the button colour is hard to read. Choose a darker or stronger shade.');
+    $('#cwarn').innerHTML = w.map(t => `<p class="cw">${t}</p>`).join('');
+  };
+  const set = (o) => { Object.assign(b, o); dirty = true; draw(); };
+  $('#b-header').value = b.header; $('#b-header').onchange = (e) => set({ header: e.target.value });
+  $('#b-logo_h').oninput = (e) => set({ logo_h: +e.target.value });
+  $$('[data-b]').forEach(i => i.oninput = () => set({ [i.dataset.b]: i.value }));
+  $$('[data-c]').forEach(i => i.oninput = () => { $(`[data-h=${i.dataset.c}]`).value = i.value; set({ [i.dataset.c]: i.value }); });
+  $$('[data-h]').forEach(i => i.onchange = () => { let v = i.value.trim().toLowerCase(); if (v && v[0] !== '#') v = '#' + v; if (!/^#[0-9a-f]{6}$/.test(v)) { i.value = b[i.dataset.h]; return toast('Use a colour code such as #0b4a55', true); } i.value = v; $(`[data-c=${i.dataset.h}]`).value = v; set({ [i.dataset.h]: v }); });
+  const up = (k, fn) => { $('#f-' + k).onchange = run(async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('Uploading…'); await fn(f); }); $('#x-' + k).onclick = () => set(k === 'icon' ? { icon: '', touch: '' } : { [k]: '' }); };
+  for (const k of ['logo', 'logo_dark']) up(k, async (f) => { const r = await uploadLogo(f); set({ [k]: r.url }); r.solid ? toast('This logo has a solid background. A transparent PNG or SVG will look better.', true) : toast('Logo added; remember to save'); });
+  up('icon', async (f) => { set(await uploadIcon(f)); toast('Icon added; remember to save'); });
+  up('hero_photo', async (f) => { set({ hero_photo: (await upload(f, 2000)).url }); toast('Photo added; remember to save'); });
+  const save = async (value, msg) => { await api('PUT', '/api/admin/kv/brand', { value }); dirty = false; toast(msg); setTimeout(() => location.reload(), 700); };
+  $('#brSave').onclick = run(() => save(b, 'Branding saved'));
+  $('#brDef').onclick = run(async () => { if (await confirmBox('Restore the original branding?', 'The logo, icon, names, colours and home page welcome go back to how Madi started. Guests see this straight away.', 'Restore defaults', true)) await save(defaults, 'Original branding restored'); });
+  window.onbeforeunload = () => (dirty && $('#brSave') ? true : undefined);
+  draw();
+}
+
 async function vUsers() {
   if (!P().users) return vDash();
   const { users } = await api('GET', '/api/admin/users');

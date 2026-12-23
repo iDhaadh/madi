@@ -28,6 +28,11 @@ a{color:inherit;text-decoration:none}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px;border-bottom:1px solid var(--line)}
 .top .logo{font-family:Marcellus,serif;font-size:26px;flex:1;display:flex;align-items:center;gap:8px}
 .top .logo svg{width:30px;height:30px}
+.top .logo{min-width:0}
+.bl{height:var(--lh,34px);width:auto;max-width:100%;object-fit:contain;object-position:left;display:block}
+.bl.dk{display:none}
+:root[data-theme=dark] .bl.lt{display:none}:root[data-theme=dark] .bl.dk{display:block}:root[data-theme=dark] .bl.pl{background:#fff;padding:4px 8px;border-radius:8px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bl.lt{display:none}:root:not([data-theme=light]) .bl.dk{display:block}:root:not([data-theme=light]) .bl.pl{background:#fff;padding:4px 8px;border-radius:8px}}
 .top .logo small{font-family:Jost,sans-serif;font-size:13px;color:var(--mute)}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
 .ib:hover{background:var(--sea2)}
@@ -88,9 +93,9 @@ a{color:inherit;text-decoration:none}
 .xc h3{margin-bottom:4px}
 .xc .meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
 .xc .pr{font-weight:600;color:var(--ink)}
-.xc .sig{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);color:#0b4a55;font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px}
+.xc .sig{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);color:var(--sea);font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px}
 .xc .promo{background:var(--coral);color:#fff}
-.heart{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#0b4a55}
+.heart{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--sea)}
 .heart svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 .heart.on svg{fill:var(--coral);stroke:var(--coral)}
 .list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
@@ -113,7 +118,7 @@ a{color:inherit;text-decoration:none}
 .btn.w{background:#fff;color:var(--sea)}
 
 /* promos */
-.promo-c{background:linear-gradient(120deg,#ff6b55,#ff9a6b);color:#fff;border-radius:18px;padding:16px 18px;display:block}
+.promo-c{background:linear-gradient(120deg,var(--coral),color-mix(in srgb,var(--coral) 70%,#ffd9a0));color:#fff;border-radius:18px;padding:16px 18px;display:block}
 .promo-c small{font-size:13px;font-weight:600;opacity:.9}
 .promo-c b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:22px;margin:2px 0 4px}
 .promo-c span{font-size:15px;opacity:.95}
@@ -193,7 +198,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 @media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:24px}}
 .sheet .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .sheet .hd svg.av,.bface{width:52px;height:52px;flex:none}
-.bface{border-radius:50%;object-fit:cover;background:#37c2bb;color:#fff;display:inline-grid;place-items:center;font-weight:600;font-size:19px}
+.bface{border-radius:50%;object-fit:cover;background:var(--turq);color:#fff;display:inline-grid;place-items:center;font-weight:600;font-size:19px}
 .hy .bface{width:54px;height:54px}
 .welcome{text-align:center;padding-top:6px}.welcome .bface{width:96px;height:96px;font-size:32px;margin:0 auto 12px;display:grid}
 .welcome h2{margin-bottom:6px}.welcome p{color:var(--mute);margin:0 0 16px}
@@ -268,8 +273,10 @@ function scene(k,variant){
  const palm='<g transform="translate(430 70)"><path d="M0 60c4-20 6-40 0-62" stroke="#3a2a1a" stroke-width="5" fill="none"/><g fill="#1f6b4a"><path d="M0-2c-20-12-40-6-48 4 18-6 34-4 48-4z"/><path d="M0-2c18-14 40-10 46 0-16-4-32-4-46 0z"/><path d="M0-2c-8-18-28-26-38-22 16 4 28 12 38 22z"/><path d="M0-2c6-20 26-28 36-24-14 6-26 14-36 24z"/></g></g>';
  return `<svg viewBox="0 0 500 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/></linearGradient><linearGradient id="w${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs><rect width="500" height="160" fill="url(#s${i})"/><circle cx="${variant?90:400}" cy="46" r="22" fill="#fff" opacity=".35"/><path d="M0 104 Q80 96 160 104 T320 104 T500 102 V160 H0Z" fill="url(#w${i})"/><path d="M0 118 Q90 112 180 118 T360 118 T500 116" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>${variant?'':palm}${OBJ[k]||OBJ[KMAP[k]]||''}</svg>`;
 }
-const RAY='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0b4a55"/><path d="M20 11c6 0 12 3 16 8-5 0-9 2-12 4l-4 9-4-9c-3-2-7-4-12-4 4-5 10-8 16-8z" fill="#37c2bb"/><path d="M20 32v5" stroke="#37c2bb" stroke-width="1.5"/></svg>';
-const AV='<svg viewBox="0 0 52 52" class="av" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#37c2bb"/><circle cx="26" cy="21" r="9" fill="#fff"/><path d="M10 44c3-9 10-13 16-13s13 4 16 13" fill="#fff"/></svg>';
+/* Branding set in the content system; the server writes it into the page head. */
+const BR=(()=>{try{return JSON.parse(document.querySelector('meta[name=brand]').content)}catch(e){return{name:'Madi',resort:'Madifushi',logo:'',logo_dark:'',header:'both',logo_h:34,hero_photo:'',hero_title:'Welcome to Madifushi',hero_text:'Everything the island offers, in one place. Explore, save what you love, and your Hiyani will arrange it.'}}})();
+const RAY='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" style="fill:var(--sea)"/><path d="M20 11c6 0 12 3 16 8-5 0-9 2-12 4l-4 9-4-9c-3-2-7-4-12-4 4-5 10-8 16-8z" style="fill:var(--turq)"/><path d="M20 32v5" style="stroke:var(--turq)" stroke-width="1.5"/></svg>';
+const AV='<svg viewBox="0 0 52 52" class="av" aria-hidden="true"><circle cx="26" cy="26" r="26" style="fill:var(--turq)"/><circle cx="26" cy="21" r="9" fill="#fff"/><path d="M10 44c3-9 10-13 16-13s13 4 16 13" fill="#fff"/></svg>';
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -298,10 +305,11 @@ function card(x){
  const on=saved.includes(x.id);
  return `<a class="xc" href="#e-${x.id}"><div class="im">${media(x)}${x.sig?'<span class="sig">Signature</span>':x.promo?'<span class="sig promo">Offer</span>':''}<button class="heart${on?' on':''}" data-save="${x.id}" aria-label="${on?'Remove from':'Save to'} my list" aria-pressed="${on}">${ico('heart')}</button></div><div class="bd"><h3>${esc(x.n)}</h3><div class="meta"><span class="pr">${esc(x.p)}</span><span>${esc(x.tm.split(' · ')[0])}</span></div></div></a>`;
 }
+const mark=()=>BR.header==='name'?'':BR.logo?`<img class="bl ${BR.logo_dark?'lt':'pl'}" style="--lh:${BR.logo_h}px" src="${esc(BR.logo)}" alt="${BR.header==='logo'?esc(BR.name):''}">${BR.logo_dark?`<img class="bl dk" style="--lh:${BR.logo_h}px" src="${esc(BR.logo_dark)}" alt="${BR.header==='logo'?esc(BR.name):''}">`:''}`:RAY;
 function topBar(back){
- return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home">${RAY}<span>Madi</span>${back?'':'<small>Madifushi</small>'}</a><a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
+ return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home" aria-label="${esc(BR.name)}, home">${mark()}${BR.header==='logo'?'':`<span>${esc(BR.name)}</span>${back?'':`<small>${esc(BR.resort)}</small>`}`}</a><a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
 }
-const hiyBand=()=>`<div class="hy">${face()}<div><b>${butler?'Reservations through '+esc(first(butler.name))+', your Hiyani':'Reservations through your Hiyani'}</b><p>Madi is your guide to the island. To book anything you see here, your personal Hiyani (butler) arranges it for you.</p></div><button class="btn w" data-hiyani="">${ico('chat')}Contact my Hiyani</button></div>`;
+const hiyBand=()=>`<div class="hy">${face()}<div><b>${butler?'Reservations through '+esc(first(butler.name))+', your Hiyani':'Reservations through your Hiyani'}</b><p>${esc(BR.name)} is your guide to the island. To book anything you see here, your personal Hiyani (butler) arranges it for you.</p></div><button class="btn w" data-hiyani="">${ico('chat')}Contact my Hiyani</button></div>`;
 const proto='';
 
 /* ---------- views ---------- */
@@ -311,19 +319,19 @@ function vHome(){
  const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d];
  const toMin=t=>{const[a,b]=t.split(':');return +a*60+ +b};
  let up=WEEK[d].filter(e=>toMin(e[0])+60>mins).slice(0,3);
- let label='Today at Madifushi';
- if(!up.length){up=WEEK[(d+1)%7].slice(0,3);label='Tomorrow at Madifushi'}
+ let label='Today at '+esc(BR.resort);
+ if(!up.length){up=WEEK[(d+1)%7].slice(0,3);label='Tomorrow at '+esc(BR.resort)}
  const feat=h<11?['discover-scuba','floating-breakfast','yoga','manta-safari']:h<16?['sandbank-picnic','spa-ritual','house-reef-snorkel','cooking-class']:['sunset-cruise','sandbank-dinner','stargazing','teppanyaki'];
  const sig=X.filter(x=>x.sig);
  const promos=X.filter(x=>x.promo);
  return topBar()+`
- <section class="hero"><div class="sc">${scene('boat')}</div><div class="tx g"><small>${greet} · ${day}</small><h1>Welcome to Madifushi</h1><p>Everything the island offers, in one place. Explore, save what you love, and your Hiyani will arrange it.</p></div></section>
+ <section class="hero"><div class="sc">${BR.hero_photo?`<img src="${esc(BR.hero_photo)}" alt="">`:scene('boat')}</div><div class="tx g"><small>${greet} · ${day}</small><h1>${esc(BR.hero_title)}</h1><p>${esc(BR.hero_text)}</p></div></section>
  ${NOTICES.length?`<div class="g">${NOTICES.map(n=>`<div class="notice" role="status"><b>Notice</b><span>${esc(n)}</span></div>`).join('')}</div>`:''}
  <section class="sec g"><div class="sh"><h2>${label}</h2><a href="#whatson">Full schedule</a></div><div class="today">${up.map(e=>evRow(e,label.startsWith('Today')&&toMin(e[0])<=mins)).join('')}</div></section>
  <section class="sec g"><div class="sh"><h2>${h<11?'Perfect this morning':h<16?'For this afternoon':'For this evening'}</h2><div class="cbtn"><button data-car="-1" aria-label="Previous">${ico('l')}</button><button data-car="1" aria-label="Next">${ico('r')}</button></div></div><div class="car" id="car">${feat.map(id=>card(byId[id])).join('')}</div></section>
  <section class="sec g"><div class="sh"><h2>Explore</h2><a href="#explore">All sections</a></div><div class="tiles">${SECTIONS.map(tile).join('')}</div></section>
  <section class="sec g"><div class="sh"><h2>Offers this week</h2></div><div class="list">${promos.map(x=>`<a class="promo-c" href="#e-${x.id}"><small>${esc(secById[x.s].n)}</small><b>${esc(x.n)}</b><span>${esc(x.promo)}</span></a>`).join('')}</div></section>
- <section class="sec g"><div class="sh"><h2>Only at Madifushi</h2><a href="#s-signature">See all</a></div><div class="list">${sig.slice(0,3).map(card).join('')}</div></section>
+ <section class="sec g"><div class="sh"><h2>Only at ${esc(BR.resort)}</h2><a href="#s-signature">See all</a></div><div class="list">${sig.slice(0,3).map(card).join('')}</div></section>
  <section class="sec g">${hiyBand()}</section>`+proto;
 }
 function tile(s){return `<a class="tile" href="#${s.link||'s-'+s.id}">${scene(s.k,1)}<span>${esc(s.n)}</span></a>`}
@@ -331,7 +339,7 @@ function evRow(e,now){
  const x=byId[e[3]];
  return `<a class="ev" href="#e-${e[3]}"><span class="t">${e[0]}</span><span><b>${esc(e[1])}</b><span>${esc(e[2])}</span></span>${now?'<span class="now">On now</span>':(x&&/Complimentary/.test(x.p)?'<span class="free">Free</span>':'')}</a>`;
 }
-function vExplore(){return topBar('#home')+`<section class="sec g"><h1 style="margin-bottom:14px">Explore Madifushi</h1><div class="tiles">${SECTIONS.map(tile).join('')}</div></section><section class="sec g">${hiyBand()}</section>`+proto}
+function vExplore(){return topBar('#home')+`<section class="sec g"><h1 style="margin-bottom:14px">Explore ${esc(BR.resort)}</h1><div class="tiles">${SECTIONS.map(tile).join('')}</div></section><section class="sec g">${hiyBand()}</section>`+proto}
 function vSection(id){
  const s=secById[id];if(!s)return vHome();
  const items=X.filter(x=>x.s===id||(id==='signature'&&x.sig));
@@ -397,7 +405,7 @@ ${MAP?`<image href="${esc(MAP.url)}" width="100" height="${MH}" preserveAspectRa
   <rect x="52.6" y="73" width="2.8" height="16" fill="#b98a5a"/>
   <g fill="#fff" stroke="#b98a5a" stroke-width=".4">${[[88,20],[90,30],[92,40],[86,74],[90,64],[14,72],[10,62],[8,52]].map(p=>`<rect x="${p[0]-2}" y="${p[1]-1.5}" width="4" height="3" rx=".6"/>`).join('')}</g>
 `}
-  ${FAC.filter(f=>f.x!=null&&f.y!=null).map(f=>{const y=f.y*MH/100;return`<g class="pin" data-pin="${f.id}" tabindex="0" role="button" aria-label="${esc(f.n)}"><circle cx="${f.x}" cy="${y}" data-px="20" r="3" fill="transparent"/><circle cx="${f.x}" cy="${y}" data-px="${sel===f.id?11:8}" r="${sel===f.id?2:1.5}" fill="${sel===f.id?'#ff6b55':'#0b4a55'}" stroke="#fff" stroke-width=".4"/>${sel===f.id?`<text x="${f.x}" y="${y-4}" data-cy="${y}" text-anchor="middle" font-size="3" font-family="Jost" font-weight="500" fill="#0b2f36" stroke="#fff" stroke-width=".8" paint-order="stroke">${esc(f.n)}</text>`:''}</g>`}).join('')}
+  ${FAC.filter(f=>f.x!=null&&f.y!=null).map(f=>{const y=f.y*MH/100;return`<g class="pin" data-pin="${f.id}" tabindex="0" role="button" aria-label="${esc(f.n)}"><circle cx="${f.x}" cy="${y}" data-px="20" r="3" fill="transparent"/><circle cx="${f.x}" cy="${y}" data-px="${sel===f.id?11:8}" r="${sel===f.id?2:1.5}" style="fill:var(${sel===f.id?'--coral':'--sea'})" stroke="#fff" stroke-width=".4"/>${sel===f.id?`<text x="${f.x}" y="${y-4}" data-cy="${y}" text-anchor="middle" font-size="3" font-family="Jost" font-weight="500" fill="#0b2f36" stroke="#fff" stroke-width=".8" paint-order="stroke">${esc(f.n)}</text>`:''}</g>`}).join('')}
  </svg></div>
  <p class="mapnote">${MAP?`Tap a pin or a place below. <a href="${esc(MAP.url)}" target="_blank" rel="noopener">Open the full map</a> to zoom in.`:'Placeholder layout: the final version uses the resort’s illustrated island map. Tap a pin or a place below.'}</p>
  <h2 style="margin:22px 0 12px">Places and opening hours</h2>
@@ -454,8 +462,8 @@ function openHiyani(id){
   <button class="btn o" data-copy="">${ico('copy')}Copy message</button>
   ${HIYANI.ext?`<div class="ev" style="margin-top:10px">${ico('phone').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8"')}<span><b>From your villa phone</b><span>Dial ${esc(HIYANI.ext)} for ${butler?'the Hiyani desk':'your Hiyani'}</span></span></div>`:''}
   <button class="btn o" data-close="" style="margin-top:12px">Close</button>
-  <p class="fine">No booking or payment is made in Madi. Your Hiyani confirms availability and details with you directly.</p>
-  <p class="fine">${butler?`Not ${esc(first(butler.name))}? <button class="lnk" data-unlink="">Message the Hiyani desk instead</button>`:'Has your butler given you a Madi card? Scan it with your phone camera to message them directly.'}</p>`;
+  <p class="fine">No booking or payment is made in ${esc(BR.name)}. Your Hiyani confirms availability and details with you directly.</p>
+  <p class="fine">${butler?`Not ${esc(first(butler.name))}? <button class="lnk" data-unlink="">Message the Hiyani desk instead</button>`:'Has your butler given you a ${esc(BR.name)} card? Scan it with your phone camera to message them directly.'}</p>`;
   const upd=()=>{const m=mk();$('#msg').textContent=m;$('#sheet').dataset.msg=m;const a=$('#sheet [data-wa]');if(a)a.href=waHref(m)};
   $('#gname').addEventListener('input',e=>{gname=cleanName(e.target.value);persist();upd()});
   $('#gvilla').addEventListener('input',e=>{gvilla=e.target.value;upd()});
@@ -484,7 +492,7 @@ function render(){
  $('#app').innerHTML=v;sizePins();
  $('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${tab===n[0]?'on':''}" ${tab===n[0]?'aria-current="page"':''}>${ico(n[2])}${n[1]}</a>`).join('');
  if(h==='search'){runSearch();$('#q').addEventListener('input',runSearch);setTimeout(()=>$('#q')?.focus(),30)}
- document.title=(h.startsWith('e-')&&byId[h.slice(2)]?byId[h.slice(2)].n+' · ':'')+'Madi · Madifushi';
+ document.title=(h.startsWith('e-')&&byId[h.slice(2)]?byId[h.slice(2)].n+' · ':'')+BR.name+' · '+BR.resort;
 }
 let lastHash='';
 window.addEventListener('hashchange',()=>{const h=location.hash;render();trackPage();if(!h.startsWith('#map-')||!lastHash.startsWith('#map'))window.scrollTo(0,0);lastHash=h});
@@ -519,7 +527,7 @@ function apply(c){
  let c=null;
  try{const r=await fetch('/api/public/content',{cache:'no-store'});if(r.ok){c=await r.json();try{localStorage.setItem('madi.cache',JSON.stringify(c))}catch(e){}}}catch(e){}
  if(!c){try{c=JSON.parse(localStorage.getItem('madi.cache')||'null')}catch(e){}}
- if(!c){$('#app').innerHTML='<p class="g" style="padding-top:60px">Madi could not load. Please check your Wi-Fi connection and try again, or contact your Hiyani.</p>';return}
+ if(!c){$('#app').innerHTML='<p class="g" style="padding-top:60px">'+esc(BR.name)+' could not load. Please check your Wi-Fi connection and try again, or contact your Hiyani.</p>';return}
  apply(c);render();trackPage();lastHash=location.hash;
  linkButler();
 })();
@@ -545,7 +553,7 @@ async function linkButler(){
 function welcome(){
  const n=esc(first(butler.name));
  $('#sheet').dataset.slug='';
- $('#sheet').innerHTML=`<div class="welcome">${face()}<h2 id="shTitle">${esc(butler.name)} is your Hiyani</h2><p>Whenever you would like to reserve something you see in Madi, tap <b>Contact my Hiyani</b> and your message goes straight to ${n} on WhatsApp.</p>
+ $('#sheet').innerHTML=`<div class="welcome">${face()}<h2 id="shTitle">${esc(butler.name)} is your Hiyani</h2><p>Whenever you would like to reserve something you see in ${esc(BR.name)}, tap <b>Contact my Hiyani</b> and your message goes straight to ${n} on WhatsApp.</p>
   <label class="fl" for="wname" style="text-align:left">Your name, so ${n} knows who is writing</label>
   <input class="in" id="wname" autocomplete="name" autocapitalize="words" value="${esc(gname)}" placeholder="For example Sarah Collins" style="margin-bottom:14px">
   <button class="btn" data-close="">Start exploring</button><button class="btn o" data-welcome-msg="" style="margin-top:10px">${ico('chat')}Message ${n} now</button></div>`;
