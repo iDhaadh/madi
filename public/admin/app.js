@@ -102,8 +102,11 @@ function render() {
 }
 async function refreshBoot() { S.boot = await api('GET', '/api/admin/bootstrap'); }
 
-// The last year changes by itself at midnight on 1 January, Maldives time.
-const copyright = (d = new Date()) => `<footer class="copy">Copyright © 2025–${new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Indian/Maldives' }).format(d)} Dhaadh. All rights reserved.</footer>`;
+// First made in 2026: shows 2026, then 2026–2027 and so on. The year changes at midnight on 1 January, Maldives time.
+const copyright = (d = new Date()) => {
+  const y = +new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Indian/Maldives' }).format(d);
+  return `<footer class="copy">Copyright © 2026${y > 2026 ? '–' + y : ''} Dhaadh. All rights reserved.</footer>`;
+};
 function renderLogin() {
   $('#root').innerHTML = `<div class="login">
    <div class="art">${BR.login_photo ? `<img class="bg" src="${esc(BR.login_photo)}" alt="">` : `<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset=".5" stop-color="#ff7b6b"/></linearGradient><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8a99"/><stop offset="1" stop-color="#0b4a55"/></linearGradient></defs><rect width="400" height="300" fill="url(#lg)"/><circle cx="290" cy="120" r="34" fill="#fff" opacity=".35"/><path d="M0 170 Q100 160 200 170 T400 168 V300 H0Z" fill="url(#lw)"/><path d="M200 150c20 0 40 8 56 20-18 0-30 6-40 12l-16 30-16-30c-10-6-22-12-40-12 16-12 36-20 56-20z" fill="#073840" opacity=".85"/></svg>`}
