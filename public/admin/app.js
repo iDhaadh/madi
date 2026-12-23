@@ -106,7 +106,7 @@ async function refreshBoot() { S.boot = await api('GET', '/api/admin/bootstrap')
 const copyright = (d = new Date()) => `<footer class="copy">Copyright © 2025–${new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Indian/Maldives' }).format(d)} Dhaadh. All rights reserved.</footer>`;
 function renderLogin() {
   $('#root').innerHTML = `<div class="login">
-   <div class="art"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset=".5" stop-color="#ff7b6b"/></linearGradient><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8a99"/><stop offset="1" stop-color="#0b4a55"/></linearGradient></defs><rect width="400" height="300" fill="url(#lg)"/><circle cx="290" cy="120" r="34" fill="#fff" opacity=".35"/><path d="M0 170 Q100 160 200 170 T400 168 V300 H0Z" fill="url(#lw)"/><path d="M200 150c20 0 40 8 56 20-18 0-30 6-40 12l-16 30-16-30c-10-6-22-12-40-12 16-12 36-20 56-20z" fill="#073840" opacity=".85"/></svg>
+   <div class="art">${BR.login_photo ? `<img class="bg" src="${esc(BR.login_photo)}" alt="">` : `<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset=".5" stop-color="#ff7b6b"/></linearGradient><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8a99"/><stop offset="1" stop-color="#0b4a55"/></linearGradient></defs><rect width="400" height="300" fill="url(#lg)"/><circle cx="290" cy="120" r="34" fill="#fff" opacity=".35"/><path d="M0 170 Q100 160 200 170 T400 168 V300 H0Z" fill="url(#lw)"/><path d="M200 150c20 0 40 8 56 20-18 0-30 6-40 12l-16 30-16-30c-10-6-22-12-40-12 16-12 36-20 56-20z" fill="#073840" opacity=".85"/></svg>`}
     <div><h1>${esc(BR.name)}</h1><p>Content system for department heads. Keep menus, experiences, schedules and resort information up to date for every guest.</p></div></div>
    <div class="lr"><form id="lf" novalidate><h2 style="margin-bottom:6px">Sign in</h2><p class="muted">Use the account IT set up for you.</p>
     <label class="f" for="em">Work email</label><input class="in" id="em" type="email" autocomplete="username" required>
@@ -649,12 +649,14 @@ async function vBranding() {
    <section class="panel"><h2>Home page welcome</h2>
     ${pic('hero_photo', 'Header photo', 'A wide landscape photo. Without one, guests see the sunset illustration.')}
     ${text('hero_title', 'Title', '', 80)}<label class="f" for="b-hero_text">Text</label><textarea class="in" id="b-hero_text" data-b="hero_text" rows="3" maxlength="240">${esc(b.hero_text)}</textarea></section>
+   <section class="panel"><h2>Admin sign-in page</h2>
+    ${pic('login_photo', 'Sign-in photo', 'Fills the left half of the staff sign-in page, so a tall or square photo works best. Without one, staff see the sunset illustration.')}</section>
   </div><aside class="panel brprev"><h2>Preview</h2><div id="brp"></div></aside></div>`;
   let dirty = false;
   const emblem = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="MAIN"/><path d="M20 11c6 0 12 3 16 8-5 0-9 2-12 4l-4 9-4-9c-3-2-7-4-12-4 4-5 10-8 16-8z" fill="ACC"/><path d="M20 32v5" stroke="ACC" stroke-width="1.5"/></svg>`;
   const draw = () => {
     const em = emblem.replace('MAIN', b.main).replaceAll('ACC', b.accent);
-    for (const k of ['logo', 'logo_dark', 'icon', 'hero_photo']) { $('#v-' + k).innerHTML = b[k] ? `<img src="${esc(b[k])}" alt="">` : k === 'icon' || k === 'logo' ? em : '<span>None</span>'; $('#x-' + k).hidden = !b[k]; }
+    for (const k of ['logo', 'logo_dark', 'icon', 'hero_photo', 'login_photo']) { $('#v-' + k).innerHTML = b[k] ? `<img src="${esc(b[k])}" alt="">` : k === 'icon' || k === 'logo' ? em : '<span>None</span>'; $('#x-' + k).hidden = !b[k]; }
     $('#lhv').textContent = b.logo_h + ' px'; $('#b-logo_h').disabled = !b.logo || b.header === 'name';
     const bar = (dark) => { const src = dark && b.logo_dark ? b.logo_dark : b.logo;
       const m = b.header === 'name' ? '' : src ? `<img src="${esc(src)}" alt="" style="height:${b.logo_h}px${dark && !b.logo_dark ? ';background:#fff;padding:4px 8px;border-radius:8px' : ''}">` : em;
@@ -677,7 +679,7 @@ async function vBranding() {
   const up = (k, fn) => { $('#f-' + k).onchange = run(async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('Uploading…'); await fn(f); }); $('#x-' + k).onclick = () => set(k === 'icon' ? { icon: '', touch: '' } : { [k]: '' }); };
   for (const k of ['logo', 'logo_dark']) up(k, async (f) => { const r = await uploadLogo(f); set({ [k]: r.url }); r.solid ? toast('This logo has a solid background. A transparent PNG or SVG will look better.', true) : toast('Logo added; remember to save'); });
   up('icon', async (f) => { set(await uploadIcon(f)); toast('Icon added; remember to save'); });
-  up('hero_photo', async (f) => { set({ hero_photo: (await upload(f, 2000)).url }); toast('Photo added; remember to save'); });
+  for (const k of ['hero_photo', 'login_photo']) up(k, async (f) => { set({ [k]: (await upload(f, 2000)).url }); toast('Photo added; remember to save'); });
   const save = async (value, msg) => { await api('PUT', '/api/admin/kv/brand', { value }); dirty = false; toast(msg); setTimeout(() => location.reload(), 700); };
   $('#brSave').onclick = run(() => save(b, 'Branding saved'));
   $('#brDef').onclick = run(async () => { if (await confirmBox('Restore the original branding?', 'The logo, icon, names, colours and home page welcome go back to how Madi started. Guests see this straight away.', 'Restore defaults', true)) await save(defaults, 'Original branding restored'); });

@@ -174,7 +174,9 @@ td .in{min-height:38px;padding:6px 9px;font-size:15px}
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .login .art{background:var(--sea);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:48px;position:relative;overflow:hidden}
 .login .art svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.login .art div{position:relative}
+.login .art img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.login .art:has(img.bg)::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(4,30,36,.8))}
+.login .art div{position:relative;z-index:1}
 .login .art h1{font-size:44px;margin-bottom:8px}
 .login .art p{color:#cfe9e9;max-width:44ch}
 .login form{align-self:center;justify-self:center;width:min(380px,90%);padding:30px 0}

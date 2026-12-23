@@ -223,7 +223,7 @@ function serveStatic(res, dir, rel, cache) {
 // Logo, icon, names, colours and home page welcome, set under Admin > Branding. The server writes them into the
 // page itself, so guests never see the old colours first and shared links get a proper title and picture.
 const BRAND = { name: 'Madi', resort: 'Madifushi', resort_full: 'Madifushi Private Island', logo: '', logo_dark: '', header: 'both', logo_h: 34, icon: '', touch: '',
-  main: '#0b4a55', accent: '#37c2bb', button: '#ff6b55', hero_photo: '', hero_title: 'Welcome to Madifushi',
+  main: '#0b4a55', accent: '#37c2bb', button: '#ff6b55', login_photo: '', hero_photo: '', hero_title: 'Welcome to Madifushi',
   hero_text: 'Everything the island offers, in one place. Explore, save what you love, and your Hiyani will arrange it.' };
 function cleanBrand(v) {
   v = v && typeof v === 'object' ? v : {};
@@ -233,7 +233,7 @@ function cleanBrand(v) {
   const hex = (k) => /^#[0-9a-f]{6}$/i.test(String(v[k] || '')) ? String(v[k]).toLowerCase() : BRAND[k];
   return { name: text('name', 30), resort: text('resort', 40), resort_full: text('resort_full', 60), logo: img('logo'), logo_dark: img('logo_dark'),
     header: ['both', 'logo', 'name'].includes(v.header) ? v.header : 'both', logo_h: Math.max(22, Math.min(60, Math.round(+v.logo_h) || BRAND.logo_h)), icon: img('icon'), touch: img('touch'),
-    main: hex('main'), accent: hex('accent'), button: hex('button'), hero_photo: img('hero_photo'), hero_title: text('hero_title', 80), hero_text: text('hero_text', 240) };
+    main: hex('main'), accent: hex('accent'), button: hex('button'), login_photo: img('login_photo'), hero_photo: img('hero_photo'), hero_title: text('hero_title', 80), hero_text: text('hero_text', 240) };
 }
 const getBrand = () => cleanBrand(J(q("SELECT value FROM kv WHERE key='brand'").get()?.value, null));
 const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
