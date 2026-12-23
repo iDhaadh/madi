@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Madi · Madifushi</title>
+<script>/* a guest's day/night choice, applied before the page is drawn */try{const t=localStorage.getItem('madi.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="robots" content="noindex"><meta name="x-madi" content="guest"><meta name="claude:search" content="A clickable mobile web prototype of a resort guest information portal. Guests browse dining, water sports, excursions, spa, celebrations, kids, culture, signature experiences, a daily What's On schedule and a resort directory, save favourites, and contact their butler to arrange reservations. Deep lagoon and white app-style design with illustrated scenes, like a hotel concierge app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,7 +34,7 @@ a{color:inherit;text-decoration:none}
 .bl.dk{display:none}
 :root[data-theme=dark] .bl.lt{display:none}:root[data-theme=dark] .bl.dk{display:block}:root[data-theme=dark] .bl.pl{background:#fff;padding:4px 8px;border-radius:8px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bl.lt{display:none}:root:not([data-theme=light]) .bl.dk{display:block}:root:not([data-theme=light]) .bl.pl{background:#fff;padding:4px 8px;border-radius:8px}}
-.top .logo small{font-family:Jost,sans-serif;font-size:13px;color:var(--mute)}
+.top .logo .bl{flex:0 1 auto}.top .logo .nm{display:flex;align-items:center;gap:8px;flex:1 1 0}.top .logo .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:560px){.top .logo .nm{flex-direction:column;align-items:flex-start;gap:0}.top .logo .nm span,.top .logo .nm small{max-width:100%;line-height:1.15}.top .logo .nm small{font-size:11px!important}}.top .logo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
 .ib:hover{background:var(--sea2)}
 .ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -282,7 +283,7 @@ const AV='<svg viewBox="0 0 52 52" class="av" aria-hidden="true"><circle cx="26"
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let byId={},secById={};
-const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',back:'<path d="M15 5l-7 7 7 7"/>',chat:'<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>',phone:'<path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>'};
+const I={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',moon:'<path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',back:'<path d="M15 5l-7 7 7 7"/>',chat:'<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>',phone:'<path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>'};
 const ico=(k)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 let saved=[];try{saved=JSON.parse(localStorage.getItem('madi.saved')||'[]')}catch(e){}
 /* The guest's name stays on their own phone; it is only put into the message they choose to send. */
@@ -306,8 +307,20 @@ function card(x){
  return `<a class="xc" href="#e-${x.id}"><div class="im">${media(x)}${x.sig?'<span class="sig">Signature</span>':x.promo?'<span class="sig promo">Offer</span>':''}<button class="heart${on?' on':''}" data-save="${x.id}" aria-label="${on?'Remove from':'Save to'} my list" aria-pressed="${on}">${ico('heart')}</button></div><div class="bd"><h3>${esc(x.n)}</h3><div class="meta"><span class="pr">${esc(x.p)}</span><span>${esc(x.tm.split(' · ')[0])}</span></div></div></a>`;
 }
 const mark=()=>BR.header==='name'?'':BR.logo?`<img class="bl ${BR.logo_dark?'lt':'pl'}" style="--lh:${BR.logo_h}px" src="${esc(BR.logo)}" alt="${BR.header==='logo'?esc(BR.name):''}">${BR.logo_dark?`<img class="bl dk" style="--lh:${BR.logo_h}px" src="${esc(BR.logo_dark)}" alt="${BR.header==='logo'?esc(BR.name):''}">`:''}`:RAY;
+/* Day/night: follows the phone until the guest taps the button. Choosing what the phone already uses goes back to following it. */
+const sysDark=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':sysDark.matches};
+const themeBtn=()=>{const n=isDark()?'day':'night';return`<button class="ib" data-theme-btn="" aria-label="Switch to ${n} mode" title="${n==='day'?'Day':'Night'} mode">${ico(n==='day'?'sun':'moon')}</button>`};
+const drawTheme=()=>{const b=$('[data-theme-btn]');if(b)b.outerHTML=themeBtn()};
+function toggleTheme(){
+ const t=isDark()?'light':'dark',same=(t==='dark')===sysDark.matches,r=document.documentElement;
+ if(same)delete r.dataset.theme;else r.dataset.theme=t;
+ try{same?localStorage.removeItem('madi.theme'):localStorage.setItem('madi.theme',t)}catch(e){}
+ drawTheme();$('[data-theme-btn]')?.focus({preventScroll:true});
+}
+sysDark.addEventListener('change',drawTheme);
 function topBar(back){
- return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home" aria-label="${esc(BR.name)}, home">${mark()}${BR.header==='logo'?'':`<span>${esc(BR.name)}</span>${back?'':`<small>${esc(BR.resort)}</small>`}`}</a><a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
+ return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home" aria-label="${esc(BR.name)}, home">${mark()}${BR.header==='logo'?'':`<span class="nm"><span>${esc(BR.name)}</span>${back?'':`<small>${esc(BR.resort)}</small>`}</span>`}</a>${themeBtn()}<a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
 }
 const hiyBand=()=>`<div class="hy">${face()}<div><b>${butler?'Reservations through '+esc(first(butler.name))+', your Hiyani':'Reservations through your Hiyani'}</b><p>${esc(BR.name)} is your guide to the island. To book anything you see here, your personal Hiyani (butler) arranges it for you.</p></div><button class="btn w" data-hiyani="">${ico('chat')}Contact my Hiyani</button></div>`;
 const proto='';
@@ -498,6 +511,7 @@ let lastHash='';
 window.addEventListener('hashchange',()=>{const h=location.hash;render();trackPage();if(!h.startsWith('#map-')||!lastHash.startsWith('#map'))window.scrollTo(0,0);lastHash=h});
 
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-theme-btn]')){toggleTheme();return}
  const w=e.target.closest('[data-wa]');if(w)track('wa',{slug:$('#sheet').dataset.slug,ref:w.dataset.wa});
  if(e.target.closest('[data-unlink]')){butler=null;saveButler();toast('Messages will now go to the Hiyani desk');closeSheet();render();return}
  if(e.target.closest('[data-welcome-msg]')){openHiyani('');return}
