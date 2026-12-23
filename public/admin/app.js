@@ -642,7 +642,7 @@ async function vBranding() {
     <div><label class="f" for="b-logo_h">Logo height <small id="lhv"></small></label><input type="range" id="b-logo_h" min="22" max="60" value="${b.logo_h}" style="width:100%"></div></div></section>
    <section class="panel"><h2>Browser and home screen icon</h2>
     ${pic('icon', 'Icon (favicon)', 'A simple square symbol. Shown on the browser tab, and when a guest adds the site to their home screen.')}</section>
-   <section class="panel"><h2>Names</h2><div class="two"><div>${text('name', 'Portal name', '', 30)}</div><div>${text('resort', 'Resort name', 'short', 40)}</div></div>${text('resort_full', 'Full resort name', 'on butler card pictures', 60)}</section>
+   <section class="panel"><h2>Names</h2><div class="two"><div>${text('name', 'Portal name', '', 30)}</div><div>${text('resort', 'Resort name', 'beside the portal name; leave empty to hide', 40)}</div></div>${text('resort_full', 'Full resort name', 'on butler card pictures; leave empty to hide', 60)}</section>
    <section class="panel"><h2>Colours</h2><div class="two">${col('main', 'Main', 'menus, bands')}${col('accent', 'Accent', 'highlights')}${col('button', 'Buttons', 'and offers')}</div><div id="cwarn"></div></section>
    <section class="panel"><h2>Home page welcome</h2>
     ${pic('hero_photo', 'Header photo', 'A wide landscape photo. Without one, guests see the sunset illustration.')}
@@ -656,8 +656,8 @@ async function vBranding() {
     $('#lhv').textContent = b.logo_h + ' px'; $('#b-logo_h').disabled = !b.logo || b.header === 'name';
     const bar = (dark) => { const src = dark && b.logo_dark ? b.logo_dark : b.logo;
       const m = b.header === 'name' ? '' : src ? `<img src="${esc(src)}" alt="" style="height:${b.logo_h}px${dark && !b.logo_dark ? ';background:#fff;padding:4px 8px;border-radius:8px' : ''}">` : em;
-      return `<div class="pbar ${dark ? 'dark' : ''}">${m}${b.header === 'logo' ? '' : `<span>${esc(b.name)}</span><small>${esc(b.resort)}</small>`}</div>`; };
-    $('#brp').innerHTML = `<div class="ptab">${b.icon ? `<img src="${esc(b.icon)}" alt="">` : em}<span>${esc(b.name)} · ${esc(b.resort)}</span></div>
+      return `<div class="pbar ${dark ? 'dark' : ''}">${m}${b.header === 'logo' ? '' : `<span>${esc(b.name)}</span>${b.resort ? `<small>${esc(b.resort)}</small>` : ''}`}</div>`; };
+    $('#brp').innerHTML = `<div class="ptab">${b.icon ? `<img src="${esc(b.icon)}" alt="">` : em}<span>${esc([b.name, b.resort].filter(Boolean).join(' · '))}</span></div>
      <div class="pph">${bar(false)}<div class="phero" style="${b.hero_photo ? `background-image:linear-gradient(180deg,transparent 30%,rgba(4,30,36,.8)),url('${esc(b.hero_photo)}')` : ''}"><b>${esc(b.hero_title)}</b><p>${esc(b.hero_text)}</p></div>
       <div class="pband" style="background:${b.main}">Reservations through your Hiyani<i style="background:${b.accent}"></i></div><div class="pbtn" style="background:${b.button}">Message on WhatsApp</div></div>
      <p class="hint">Header in dark mode</p><div class="pph">${bar(true)}</div>`;

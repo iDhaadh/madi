@@ -320,7 +320,7 @@ function toggleTheme(){
 }
 sysDark.addEventListener('change',drawTheme);
 function topBar(back){
- return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home" aria-label="${esc(BR.name)}, home">${mark()}${BR.header==='logo'?'':`<span class="nm"><span>${esc(BR.name)}</span>${back?'':`<small>${esc(BR.resort)}</small>`}</span>`}</a>${themeBtn()}<a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
+ return `<header class="top g">${back?`<a class="back" href="${back}" aria-label="Back">${ico('back')}</a>`:''}<a class="logo" href="#home" aria-label="${esc(BR.name)}, home">${mark()}${BR.header==='logo'?'':`<span class="nm"><span>${esc(BR.name)}</span>${back||!BR.resort?'':`<small>${esc(BR.resort)}</small>`}</span>`}</a>${themeBtn()}<a class="ib" href="#search" aria-label="Search">${ico('search')}</a><a class="ib" href="#mylist" aria-label="My list">${ico('heart')}${saved.length?`<span class="badge">${saved.length}</span>`:''}</a></header>`;
 }
 const hiyBand=()=>`<div class="hy">${face()}<div><b>${butler?'Reservations through '+esc(first(butler.name))+', your Hiyani':'Reservations through your Hiyani'}</b><p>${esc(BR.name)} is your guide to the island. To book anything you see here, your personal Hiyani (butler) arranges it for you.</p></div><button class="btn w" data-hiyani="">${ico('chat')}Contact my Hiyani</button></div>`;
 const proto='';
@@ -332,19 +332,19 @@ function vHome(){
  const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d];
  const toMin=t=>{const[a,b]=t.split(':');return +a*60+ +b};
  let up=WEEK[d].filter(e=>toMin(e[0])+60>mins).slice(0,3);
- let label='Today at '+esc(BR.resort);
- if(!up.length){up=WEEK[(d+1)%7].slice(0,3);label='Tomorrow at '+esc(BR.resort)}
+ const at=BR.resort?' at '+esc(BR.resort):'';let label='Today'+at;
+ if(!up.length){up=WEEK[(d+1)%7].slice(0,3);label='Tomorrow'+at}
  const feat=h<11?['discover-scuba','floating-breakfast','yoga','manta-safari']:h<16?['sandbank-picnic','spa-ritual','house-reef-snorkel','cooking-class']:['sunset-cruise','sandbank-dinner','stargazing','teppanyaki'];
  const sig=X.filter(x=>x.sig);
  const promos=X.filter(x=>x.promo);
  return topBar()+`
- <section class="hero"><div class="sc">${BR.hero_photo?`<img src="${esc(BR.hero_photo)}" alt="">`:scene('boat')}</div><div class="tx g"><small>${greet} · ${day}</small><h1>${esc(BR.hero_title)}</h1><p>${esc(BR.hero_text)}</p></div></section>
+ <section class="hero"><div class="sc">${BR.hero_photo?`<img src="${esc(BR.hero_photo)}" alt="">`:scene('boat')}</div><div class="tx g"><small>${greet} · ${day}</small>${BR.hero_title?`<h1>${esc(BR.hero_title)}</h1>`:''}${BR.hero_text?`<p>${esc(BR.hero_text)}</p>`:''}</div></section>
  ${NOTICES.length?`<div class="g">${NOTICES.map(n=>`<div class="notice" role="status"><b>Notice</b><span>${esc(n)}</span></div>`).join('')}</div>`:''}
  <section class="sec g"><div class="sh"><h2>${label}</h2><a href="#whatson">Full schedule</a></div><div class="today">${up.map(e=>evRow(e,label.startsWith('Today')&&toMin(e[0])<=mins)).join('')}</div></section>
  <section class="sec g"><div class="sh"><h2>${h<11?'Perfect this morning':h<16?'For this afternoon':'For this evening'}</h2><div class="cbtn"><button data-car="-1" aria-label="Previous">${ico('l')}</button><button data-car="1" aria-label="Next">${ico('r')}</button></div></div><div class="car" id="car">${feat.map(id=>card(byId[id])).join('')}</div></section>
  <section class="sec g"><div class="sh"><h2>Explore</h2><a href="#explore">All sections</a></div><div class="tiles">${SECTIONS.map(tile).join('')}</div></section>
  <section class="sec g"><div class="sh"><h2>Offers this week</h2></div><div class="list">${promos.map(x=>`<a class="promo-c" href="#e-${x.id}"><small>${esc(secById[x.s].n)}</small><b>${esc(x.n)}</b><span>${esc(x.promo)}</span></a>`).join('')}</div></section>
- <section class="sec g"><div class="sh"><h2>Only at ${esc(BR.resort)}</h2><a href="#s-signature">See all</a></div><div class="list">${sig.slice(0,3).map(card).join('')}</div></section>
+ <section class="sec g"><div class="sh"><h2>${BR.resort?'Only at '+esc(BR.resort):'Signature experiences'}</h2><a href="#s-signature">See all</a></div><div class="list">${sig.slice(0,3).map(card).join('')}</div></section>
  <section class="sec g">${hiyBand()}</section>`+proto;
 }
 function tile(s){return `<a class="tile" href="#${s.link||'s-'+s.id}">${scene(s.k,1)}<span>${esc(s.n)}</span></a>`}
@@ -352,7 +352,7 @@ function evRow(e,now){
  const x=byId[e[3]];
  return `<a class="ev" href="#e-${e[3]}"><span class="t">${e[0]}</span><span><b>${esc(e[1])}</b><span>${esc(e[2])}</span></span>${now?'<span class="now">On now</span>':(x&&/Complimentary/.test(x.p)?'<span class="free">Free</span>':'')}</a>`;
 }
-function vExplore(){return topBar('#home')+`<section class="sec g"><h1 style="margin-bottom:14px">Explore ${esc(BR.resort)}</h1><div class="tiles">${SECTIONS.map(tile).join('')}</div></section><section class="sec g">${hiyBand()}</section>`+proto}
+function vExplore(){return topBar('#home')+`<section class="sec g"><h1 style="margin-bottom:14px">Explore ${esc(BR.resort||'the island')}</h1><div class="tiles">${SECTIONS.map(tile).join('')}</div></section><section class="sec g">${hiyBand()}</section>`+proto}
 function vSection(id){
  const s=secById[id];if(!s)return vHome();
  const items=X.filter(x=>x.s===id||(id==='signature'&&x.sig));
@@ -505,7 +505,7 @@ function render(){
  $('#app').innerHTML=v;sizePins();
  $('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${tab===n[0]?'on':''}" ${tab===n[0]?'aria-current="page"':''}>${ico(n[2])}${n[1]}</a>`).join('');
  if(h==='search'){runSearch();$('#q').addEventListener('input',runSearch);setTimeout(()=>$('#q')?.focus(),30)}
- document.title=(h.startsWith('e-')&&byId[h.slice(2)]?byId[h.slice(2)].n+' · ':'')+BR.name+' · '+BR.resort;
+ document.title=(h.startsWith('e-')&&byId[h.slice(2)]?byId[h.slice(2)].n+' · ':'')+BR.name+(BR.resort?' · '+BR.resort:'');
 }
 let lastHash='';
 window.addEventListener('hashchange',()=>{const h=location.hash;render();trackPage();if(!h.startsWith('#map-')||!lastHash.startsWith('#map'))window.scrollTo(0,0);lastHash=h});

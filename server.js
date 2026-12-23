@@ -227,7 +227,8 @@ const BRAND = { name: 'Madi', resort: 'Madifushi', resort_full: 'Madifushi Priva
   hero_text: 'Everything the island offers, in one place. Explore, save what you love, and your Hiyani will arrange it.' };
 function cleanBrand(v) {
   v = v && typeof v === 'object' ? v : {};
-  const text = (k, n) => String(v[k] ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) || BRAND[k];
+  // A field that was never set gets the default; one that was emptied stays empty (the portal name is always needed).
+  const text = (k, n) => { const t = String(v[k] ?? BRAND[k]).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); return t || (k === 'name' ? BRAND.name : ''); };
   const img = (k) => /^\/uploads\/[\w.-]+\.(png|jpg|webp)$/.test(String(v[k] || '')) ? String(v[k]) : '';
   const hex = (k) => /^#[0-9a-f]{6}$/i.test(String(v[k] || '')) ? String(v[k]).toLowerCase() : BRAND[k];
   return { name: text('name', 30), resort: text('resort', 40), resort_full: text('resort_full', 60), logo: img('logo'), logo_dark: img('logo_dark'),
@@ -237,7 +238,7 @@ function cleanBrand(v) {
 const getBrand = () => cleanBrand(J(q("SELECT value FROM kv WHERE key='brand'").get()?.value, null));
 const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function servePage(req, res, file, admin) {
-  const b = getBrand(), t = escHtml(admin ? b.name + ' content system' : b.name + ' · ' + b.resort), m = b.main;
+  const b = getBrand(), t = escHtml(admin ? b.name + ' content system' : [b.name, b.resort].filter(Boolean).join(' · ')), m = b.main;
   // Tints and the dark theme follow the main colour once it has been changed.
   const tints = m === BRAND.main ? '' : admin ? `--sea2:color-mix(in srgb,${m} 9%,#fff);`
     : `--sea2:light-dark(color-mix(in srgb,${m} 9%,#fff),color-mix(in srgb,${m} 34%,#0a0d10));--bg:light-dark(#fff,color-mix(in srgb,${m} 18%,#0a0d10));--card:light-dark(#fff,color-mix(in srgb,${m} 27%,#0a0d10));--line:light-dark(color-mix(in srgb,${m} 16%,#fff),color-mix(in srgb,${m} 45%,#14181c));`;
@@ -245,7 +246,7 @@ function servePage(req, res, file, admin) {
   const head = `<title>${t}</title>
 <link rel="icon" href="${b.icon || '/icon.svg'}">${b.touch ? `<link rel="apple-touch-icon" href="${b.touch}">` : ''}
 <meta name="theme-color" content="${m}"><meta name="brand" content="${escHtml(JSON.stringify(b))}">${admin ? '' : `
-<meta property="og:title" content="${t}"><meta property="og:description" content="${escHtml(b.hero_text)}">${pic && host ? `<meta property="og:image" content="${SECURE_COOKIE ? 'https' : 'http'}://${host}${pic}">` : ''}`}`;
+<meta property="og:title" content="${t}">${b.hero_text ? `<meta property="og:description" content="${escHtml(b.hero_text)}">` : ''}${pic && host ? `<meta property="og:image" content="${SECURE_COOKIE ? 'https' : 'http'}://${host}${pic}">` : ''}`}`;
   const html = fs.readFileSync(file, 'utf8').replace(/<title>[^<]*<\/title>/, () => head)
     .replace('</head>', () => `<style>:root{--sea:${m};--turq:${b.accent};--coral:${b.button};${tints}}</style>\n</head>`);
   res.writeHead(200, { ...SEC_HEADERS, 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }); res.end(html);
@@ -606,7 +607,7 @@ route('GET', '/api/admin/brand', ({ user }) => { need(user, can.settings(user));
 route('PUT', '/api/admin/kv/:key', ({ user, params, body }) => {
   const k = params.key;
   if (!['hiyani', 'plans', 'essentials', 'brochures', 'map', 'brand'].includes(k)) fail(404, 'Unknown setting');
-  if (k === 'brand') need(user, can.settings(user), 'Only Digital Marketing and IT can change the branding');
+  if (k === 'brand') { need(user, can.settings(user), 'Only Digital Marketing and IT can change the branding'); if (body.value && body.value.name !== undefined && !String(body.value.name).trim()) fail(400, 'The portal name cannot be empty. To hide it, set Header shows to Logo only.'); }
   need(user, k === 'hiyani' || k === 'plans' ? can.settings(user) || can.directory(user) : can.directory(user));
   let v = body.value;
   if (k === 'hiyani') v = { wa: String(v.wa || '').replace(/\D/g, '').slice(0, 15), ext: String(v.ext || '').slice(0, 10), hours: String(v.hours || '').slice(0, 60), link_days: Math.max(1, Math.min(60, Math.round(+v.link_days) || 14)) };
