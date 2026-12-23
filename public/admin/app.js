@@ -93,7 +93,7 @@ function render() {
     <a href="/" target="_blank" rel="noopener">Open guest site ↗</a>
     <div class="me"><b>${esc(S.me.name)}</b>${esc(ROLE_NAMES[S.me.role])}<br><a href="#" id="logout" style="color:#fff">Sign out</a></div>
    </nav>
-   <main class="main" id="main"><p class="muted">Loading…</p></main>
+   <div class="mcol"><main class="main" id="main"><p class="muted">Loading…</p></main>${copyright()}</div>
   </div>`;
   $('#menuB').onclick = () => { S.sideOpen = !S.sideOpen; $('.side').classList.toggle('open', S.sideOpen); };
   $('#logout').onclick = run(async (e) => { e.preventDefault(); await api('POST', '/api/logout'); S.me = null; location.hash = ''; render(); });
@@ -102,15 +102,17 @@ function render() {
 }
 async function refreshBoot() { S.boot = await api('GET', '/api/admin/bootstrap'); }
 
+// The last year changes by itself at midnight on 1 January, Maldives time.
+const copyright = (d = new Date()) => `<footer class="copy">Copyright © 2025–${new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Indian/Maldives' }).format(d)} Dhaadh. All rights reserved.</footer>`;
 function renderLogin() {
   $('#root').innerHTML = `<div class="login">
    <div class="art"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset=".5" stop-color="#ff7b6b"/></linearGradient><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8a99"/><stop offset="1" stop-color="#0b4a55"/></linearGradient></defs><rect width="400" height="300" fill="url(#lg)"/><circle cx="290" cy="120" r="34" fill="#fff" opacity=".35"/><path d="M0 170 Q100 160 200 170 T400 168 V300 H0Z" fill="url(#lw)"/><path d="M200 150c20 0 40 8 56 20-18 0-30 6-40 12l-16 30-16-30c-10-6-22-12-40-12 16-12 36-20 56-20z" fill="#073840" opacity=".85"/></svg>
     <div><h1>${esc(BR.name)}</h1><p>Content system for department heads. Keep menus, experiences, schedules and resort information up to date for every guest.</p></div></div>
-   <form id="lf" novalidate><h2 style="margin-bottom:6px">Sign in</h2><p class="muted">Use the account IT set up for you.</p>
+   <div class="lr"><form id="lf" novalidate><h2 style="margin-bottom:6px">Sign in</h2><p class="muted">Use the account IT set up for you.</p>
     <label class="f" for="em">Work email</label><input class="in" id="em" type="email" autocomplete="username" required>
     <label class="f" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="current-password" required>
     <div id="lerr"></div><button class="btn" style="width:100%;margin-top:18px">Sign in</button>
-    <p class="hint" style="margin-top:14px">Forgotten your password? Ask IT to reset it.</p></form></div>`;
+    <p class="hint" style="margin-top:14px">Forgotten your password? Ask IT to reset it.</p></form>${copyright()}</div></div>`;
   $('#em').focus();
   $('#lf').onsubmit = async (e) => {
     e.preventDefault(); $('#lerr').innerHTML = '';
