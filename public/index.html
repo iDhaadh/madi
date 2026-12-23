@@ -473,7 +473,7 @@ function openHiyani(id){
   <div class="msg" id="msg">${esc(msg)}</div>
   ${wa?`<a class="btn" data-wa="${butler?'butler':'desk'}" href="${esc(waHref(msg))}" target="_blank" rel="noopener">${ico('chat')}Message ${butler?esc(first(butler.name))+' ':''}on WhatsApp</a>`:''}
   <button class="btn o" data-copy="">${ico('copy')}Copy message</button>
-  ${HIYANI.ext?`<div class="ev" style="margin-top:10px">${ico('phone').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8"')}<span><b>From your villa phone</b><span>Dial ${esc(HIYANI.ext)} for ${butler?'the Hiyani desk':'your Hiyani'}</span></span></div>`:''}
+  ${HIYANI.ext?`<div class="ev" style="margin-top:10px">${ico('phone').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8"')}<span><b>From your villa phone</b><span>Dial ${esc(HIYANI.ext)} to contact Front Desk</span></span></div>`:''}
   <button class="btn o" data-close="" style="margin-top:12px">Close</button>
   <p class="fine">No booking or payment is made in ${esc(BR.name)}. Your Hiyani confirms availability and details with you directly.</p>
   <p class="fine">${butler?`Not ${esc(first(butler.name))}? <button class="lnk" data-unlink="">Message the Hiyani desk instead</button>`:'Has your butler given you a ${esc(BR.name)} card? Scan it with your phone camera to message them directly.'}</p>`;
